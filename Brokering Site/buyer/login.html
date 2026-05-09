@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Login / Register — ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="buyer.css"/>
+<style>
+body{display:flex;flex-direction:column;min-height:100vh}
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:radial-gradient(ellipse at 60% 0%,rgba(245,158,11,.08) 0%,transparent 60%)}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:28px}
+.auth-tab{flex:1;padding:10px;text-align:center;border-radius:10px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--text2);transition:all .2s}
+.auth-tab.active{background:var(--gold);color:#0f172a}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.83rem;font-weight:600;color:var(--text2);margin-bottom:6px}
+.form-group input,.form-group select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:10px;font-size:.9rem;outline:none;font-family:inherit;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--gold),#f97316);color:#0f172a;font-weight:700;border:none;padding:14px;border-radius:12px;font-size:1rem;margin-top:8px;transition:opacity .2s;font-family:inherit;cursor:pointer}
+.submit-btn:hover{opacity:.88}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--text3);font-size:.85rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-link{text-align:center;margin-top:14px;font-size:.85rem;color:var(--text2)}
+.auth-link a{color:var(--gold);font-weight:600}
+.error-msg{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:12px;display:none}
+.success-msg{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#34d399;padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:12px;display:none}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.pass-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text2);cursor:pointer;font-size:1rem}
+
+/* Google button */
+.google-btn{width:100%;background:#fff;color:#3c4043;font-weight:600;border:1px solid #dadce0;padding:12px 16px;border-radius:12px;font-size:.92rem;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:box-shadow .2s}
+.google-btn:hover{box-shadow:0 1px 10px rgba(0,0,0,.2)}
+
+/* Google Modal */
+.g-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5000;align-items:center;justify-content:center}
+.g-overlay.open{display:flex}
+.g-popup{background:#fff;border-radius:16px;width:380px;max-width:95vw;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.4);font-family:'Inter',sans-serif}
+.g-header{background:#4285f4;padding:28px 28px 20px;color:#fff;text-align:center}
+.g-header-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.g-header-logo svg{width:28px;height:28px}
+.g-header h3{font-size:1.1rem;font-weight:600;margin:0}
+.g-header p{font-size:.82rem;opacity:.85;margin:4px 0 0}
+.g-body{padding:24px 28px}
+.g-input-wrap{margin-bottom:14px}
+.g-input-wrap label{display:block;font-size:.82rem;color:#5f6368;font-weight:500;margin-bottom:5px}
+.g-input{width:100%;border:1px solid #dadce0;border-radius:6px;padding:11px 12px;font-size:.9rem;color:#202124;outline:none;font-family:inherit;box-sizing:border-box}
+.g-input:focus{border-color:#4285f4;box-shadow:0 0 0 2px rgba(66,133,244,.2)}
+.g-err{color:#d93025;font-size:.8rem;margin-top:4px;display:none}
+.g-footer{display:flex;justify-content:space-between;align-items:center;padding:0 28px 24px}
+.g-cancel{background:none;border:none;color:#4285f4;font-weight:600;font-size:.9rem;cursor:pointer;font-family:inherit;padding:8px}
+.g-next{background:#4285f4;color:#fff;border:none;border-radius:6px;padding:10px 22px;font-weight:600;font-size:.9rem;cursor:pointer;font-family:inherit;transition:background .2s}
+.g-next:hover{background:#3367d6}
+.g-accounts{padding:8px 0}
+.g-account-row{display:flex;align-items:center;gap:12px;padding:10px 28px;cursor:pointer;transition:background .15s}
+.g-account-row:hover{background:#f8f9fa}
+.g-account-avatar{width:36px;height:36px;border-radius:50%;background:#4285f4;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.95rem;flex-shrink:0}
+.g-account-info small{display:block;color:#5f6368;font-size:.75rem}
+.g-sep{height:1px;background:#e8eaed;margin:8px 0}
+.g-add-row{display:flex;align-items:center;gap:12px;padding:10px 28px;cursor:pointer;color:#4285f4;font-size:.88rem;font-weight:600}
+.g-add-row:hover{background:#f8f9fa}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-sinhala">ශ්‍රී</span><span class="logo-sale">Sale</span></a>
+    <div style="flex:1"></div>
+    <a href="index.html" class="nav-link">← Back to Home</a>
+  </div>
+</header>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div><span class="logo-sinhala">ශ්‍රී</span><span class="logo-sale">Sale</span></div>
+      <div style="color:var(--text2);font-size:.9rem;margin-top:6px">Sri Lanka's #1 Marketplace</div>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="loginTab" onclick="showTab('login')">Login</div>
+      <div class="auth-tab" id="registerTab" onclick="showTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="error-msg" id="loginError"></div>
+      <div class="success-msg" id="loginSuccess"></div>
+
+      <button class="google-btn" onclick="openGoogleModal('buyer','loginError')">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or sign in with email</div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" placeholder="Enter your password"/>
+          <button class="pass-eye" onclick="togglePass('loginPass',this)">👁</button>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="doLogin()">Login to ශ්‍රී Sale</button>
+      <div class="auth-link" style="margin-top:12px"><a href="#" onclick="showTab('register')">Don't have an account? Register free →</a></div>
+      <div class="auth-link" style="margin-top:8px">Are you a seller? <a href="../seller/login.html">Seller Login →</a></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" style="display:none">
+      <div class="error-msg" id="regError"></div>
+      <div class="success-msg" id="regSuccess"></div>
+
+      <button class="google-btn" onclick="openGoogleModal('buyer','regError')">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Register with Google
+      </button>
+
+      <div class="divider">or register with email</div>
+
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="regFirst" placeholder="Kamal"/></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="regLast" placeholder="Perera"/></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="07X XXX XXXX"/></div>
+      <div class="form-group"><label>Location</label>
+        <select id="regLocation">
+          <option value="">Select your city</option>
+          <option>Colombo</option><option>Gampaha</option><option>Kandy</option>
+          <option>Galle</option><option>Kurunegala</option><option>Negombo</option>
+          <option>Jaffna</option><option>Matara</option><option>Anuradhapura</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="regPass" placeholder="Create a strong password"/>
+          <button class="pass-eye" onclick="togglePass('regPass',this)">👁</button>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="doRegister()">Create Free Account</button>
+      <div class="auth-link"><a href="#" onclick="showTab('login')">Already have an account? Login →</a></div>
+      <div class="divider">Want to sell?</div>
+      <div class="auth-link"><a href="../seller/login.html">Create a Seller Account →</a></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" style="padding:24px 0">
+  <div class="container"><div class="footer-bottom">
+    <p>© 2026 <strong>ශ්‍රී Sale</strong> 🇱🇰</p>
+  </div></div>
+</footer>
+
+<!-- ═══ GOOGLE SIGN-IN MODAL ═══ -->
+<div class="g-overlay" id="gOverlay" onclick="closeGoogleModal(event)">
+  <div class="g-popup" onclick="event.stopPropagation()">
+    <div class="g-header">
+      <div class="g-header-logo">
+        <svg viewBox="0 0 48 48" fill="none"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+        <span style="font-size:1rem;font-weight:700">Google</span>
+      </div>
+      <h3>Sign in with Google</h3>
+      <p>Continue to ශ්‍රී Sale</p>
+    </div>
+
+    <!-- Saved accounts (populated by JS) -->
+    <div id="gSavedAccounts" style="display:none">
+      <div class="g-accounts" id="gAccountsList"></div>
+      <div class="g-sep"></div>
+      <div class="g-add-row" onclick="showGEmailInput()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4285f4" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Use another account
+      </div>
+    </div>
+
+    <!-- Email input (shown when no saved accounts or "use another") -->
+    <div class="g-body" id="gEmailSection">
+      <div class="g-input-wrap">
+        <label>Gmail address</label>
+        <input class="g-input" type="email" id="gEmail" placeholder="yourname@gmail.com" autocomplete="email"/>
+        <div class="g-err" id="gEmailErr">Please enter a valid Gmail address.</div>
+      </div>
+      <div class="g-input-wrap" id="gNameWrap" style="display:none">
+        <label>Your name <span style="color:#5f6368;font-weight:400">(for new accounts)</span></label>
+        <input class="g-input" type="text" id="gName" placeholder="e.g. Kamal Perera"/>
+      </div>
+    </div>
+
+    <div class="g-footer" id="gFooter">
+      <button class="g-cancel" onclick="closeGoogleModal()">Cancel</button>
+      <button class="g-next" onclick="submitGoogleLogin()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+// Redirect if already logged in
+const sess = DB.getSession();
+if (sess) window.location.href = new URLSearchParams(location.search).get('redirect') || 'index.html';
+
+// ── GOOGLE MODAL ──────────────────────────────────────────────
+let _gRole = 'buyer', _gErrId = 'loginError';
+
+function openGoogleModal(role, errId) {
+  _gRole  = role;
+  _gErrId = errId;
+  // Show saved Google accounts from existing users
+  const googleUsers = DB.getUsers().filter(u => u.googleAuth && DB.hasRole(u, role));
+  const savedDiv    = document.getElementById('gSavedAccounts');
+  const emailSec    = document.getElementById('gEmailSection');
+  if (googleUsers.length) {
+    document.getElementById('gAccountsList').innerHTML = googleUsers.map(u => `
+      <div class="g-account-row" onclick="selectSavedAccount('${u.id}')">
+        <div class="g-account-avatar">${u.name.charAt(0).toUpperCase()}</div>
+        <div><div style="font-size:.9rem;font-weight:600;color:#202124">${u.name}</div><small>${u.email}</small></div>
+      </div>`).join('');
+    savedDiv.style.display = 'block';
+    emailSec.style.display = 'none';
+    document.getElementById('gFooter').style.display = 'none';
+  } else {
+    savedDiv.style.display = 'none';
+    emailSec.style.display = 'block';
+    document.getElementById('gFooter').style.display = 'flex';
+  }
+  document.getElementById('gEmail').value = '';
+  document.getElementById('gName').value  = '';
+  document.getElementById('gNameWrap').style.display = 'none';
+  document.getElementById('gEmailErr').style.display = 'none';
+  document.getElementById('gOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('gEmail').focus(), 100);
+}
+
+function showGEmailInput() {
+  document.getElementById('gSavedAccounts').style.display = 'none';
+  document.getElementById('gEmailSection').style.display  = 'block';
+  document.getElementById('gFooter').style.display        = 'flex';
+  setTimeout(() => document.getElementById('gEmail').focus(), 100);
+}
+
+function selectSavedAccount(uid) {
+  const u = DB.getUserById(uid);
+  if (!u) return;
+  const result = DB.loginWithGoogle({ name: u.name, email: u.email, avatar: u.avatar }, _gRole);
+  if (result.error) { showMsgEl(_gErrId, result.error); closeGoogleModal(); return; }
+  closeGoogleModal();
+  finishGoogleLogin(result);
+}
+
+function submitGoogleLogin() {
+  const email = document.getElementById('gEmail').value.trim().toLowerCase();
+  const name  = document.getElementById('gName').value.trim();
+  const errEl = document.getElementById('gEmailErr');
+
+  if (!email || !email.includes('@')) {
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.style.display = 'block'; return;
+  }
+  errEl.style.display = 'none';
+
+  // Check if new user needs a name
+  const existing = DB.getUserByEmail(email);
+  if (!existing && !name) {
+    document.getElementById('gNameWrap').style.display = 'block';
+    document.getElementById('gName').focus();
+    errEl.textContent = 'Please enter your name to create an account.';
+    errEl.style.display = 'block'; return;
+  }
+
+  const displayName = existing ? existing.name : (name || email.split('@')[0]);
+  const result = DB.loginWithGoogle({ name: displayName, email, avatar: '' }, _gRole);
+  if (result.error) { errEl.textContent = result.error; errEl.style.display = 'block'; return; }
+  closeGoogleModal();
+  finishGoogleLogin(result);
+}
+
+function finishGoogleLogin(result) {
+  const successId = document.getElementById('loginForm').style.display !== 'none' ? 'loginSuccess' : 'regSuccess';
+  showMsgEl(successId, '✅ Signed in with Google! Redirecting…', true);
+  setTimeout(() => {
+    const red = new URLSearchParams(location.search).get('redirect');
+    if (result.role === 'admin')       window.location.href = red || '../admin/index.html';
+    else if (result.role === 'seller') window.location.href = red || '../seller/index.html';
+    else window.location.href = red || 'index.html';
+  }, 900);
+}
+
+function closeGoogleModal(e) {
+  if (e && e.target !== document.getElementById('gOverlay')) return;
+  document.getElementById('gOverlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('gOverlay').classList.remove('open');
+  if (e.key === 'Enter' && document.getElementById('gOverlay').classList.contains('open')) submitGoogleLogin();
+});
+
+// ── HELPERS ──────────────────────────────────────────────────
+function showMsgEl(id, msg, isSuccess) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = msg; el.style.display = 'block';
+  if (!isSuccess) setTimeout(() => { el.style.display='none'; }, 5000);
+}
+
+function showTab(t) {
+  document.getElementById('loginForm').style.display    = t==='login'?'block':'none';
+  document.getElementById('registerForm').style.display = t==='register'?'block':'none';
+  document.getElementById('loginTab').classList.toggle('active', t==='login');
+  document.getElementById('registerTab').classList.toggle('active', t==='register');
+}
+
+function togglePass(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type==='password'?'text':'password';
+  btn.textContent = el.type==='password'?'👁':'🙈';
+}
+
+// ── EMAIL LOGIN ──────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  if (!email||!pass) { showMsgEl('loginError','Please enter email and password.'); return; }
+  const r = DB.login(email, pass, 'buyer');
+  if (r.error) {
+    if (r.error.startsWith('noRole:')) showMsgEl('loginError','No buyer account found. <a href="#" onclick="showTab(\'register\')" style="color:var(--gold)">Register →</a>');
+    else showMsgEl('loginError', r.error);
+    return;
+  }
+  showMsgEl('loginSuccess','✅ Login successful! Redirecting…', true);
+  const red = new URLSearchParams(location.search).get('redirect');
+  setTimeout(() => {
+    if (r.role==='admin') window.location.href = red||'../admin/index.html';
+    else if (r.role==='seller') window.location.href = red||'../seller/index.html';
+    else window.location.href = red||'index.html';
+  }, 800);
+}
+
+// ── EMAIL REGISTER ───────────────────────────────────────────
+function doRegister() {
+  const first = document.getElementById('regFirst').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const loc   = document.getElementById('regLocation').value;
+  const pass  = document.getElementById('regPass').value;
+  const last  = document.getElementById('regLast').value.trim();
+  if (!first||!email||!phone||!pass) { showMsgEl('regError','Please fill in all required fields.'); return; }
+  if (pass.length < 6) { showMsgEl('regError','Password must be at least 6 characters.'); return; }
+  const r = DB.addUser({ name:`${first} ${last}`.trim(), email, phone, location:loc, password:pass, role:'buyer' });
+  if (r.error==='wrongPassword')  { showMsgEl('regError','Email already registered. <a href="#" onclick="showTab(\'login\')" style="color:var(--gold)">Login →</a>'); return; }
+  if (r.error==='alreadyHasRole') { showMsgEl('regError','Already have a buyer account. <a href="#" onclick="showTab(\'login\')" style="color:var(--gold)">Login →</a>'); return; }
+  if (r.error) { showMsgEl('regError', r.error); return; }
+  DB.login(email, pass, 'buyer');
+  showMsgEl('regSuccess', r._merged?'🎉 Buyer access added!':'✅ Account created!', true);
+  setTimeout(() => { window.location.href='index.html'; }, 1000);
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('gOverlay').classList.contains('open')) return;
+  if (e.key==='Enter') { if(document.getElementById('loginForm').style.display!=='none') doLogin(); else doRegister(); }
+});
+if (new URLSearchParams(location.search).get('tab')==='register') showTab('register');
+</script>
+</body>
+</html>

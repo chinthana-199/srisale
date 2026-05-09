@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>My Wishlist — ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="buyer.css"/>
+</head>
+<body>
+<header class="header" id="mainHeader">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-sinhala">ශ්‍රී</span><span class="logo-sale">Sale</span></a>
+    <div class="search-bar" style="max-width:500px">
+      <div class="search-icon">🔍</div>
+      <input type="text" id="globalSearch" placeholder="Search ads…"/>
+      <button class="search-btn" onclick="window.location.href='browse.html?q='+document.getElementById('globalSearch').value">Search</button>
+    </div>
+    <nav class="header-nav">
+      <a href="wishlist.html" class="nav-link" style="color:var(--gold)">❤️ Wishlist</a>
+      <a href="login.html" class="nav-link" id="authLink">Login</a>
+      <a href="../seller/post-ad.html" class="btn-post">+ Post FREE Ad</a>
+    </nav>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a><a href="browse.html">Browse Ads</a><a href="login.html">Login</a>
+</div>
+
+<div class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>❤️ My Saved Ads</h2>
+      <button class="btn-outline" onclick="clearAll()" style="padding:8px 18px;font-size:.85rem">🗑 Clear All</button>
+    </div>
+    <div id="wishlistContent"></div>
+  </div>
+</div>
+
+<footer class="footer" style="padding:24px 0"><div class="container"><div class="footer-bottom">
+  <p>© 2026 <strong>ශ්‍රී Sale</strong> 🇱🇰</p>
+  <a href="index.html" style="color:var(--gold)">← Back to Home</a>
+</div></div></footer>
+
+<script src="../shared/db.js"></script>
+<script>
+const session = DB.getSession();
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));
+window.addEventListener('scroll',()=>document.getElementById('mainHeader').classList.toggle('scrolled',scrollY>50));
+
+if (!session) {
+  document.getElementById('authLink').textContent='Login';
+  document.getElementById('wishlistContent').innerHTML=`
+    <div style="text-align:center;padding:80px 20px">
+      <div style="font-size:4rem;margin-bottom:20px">❤️</div>
+      <h2 style="margin-bottom:12px">Login to view your wishlist</h2>
+      <p style="color:var(--text2);margin-bottom:24px">Save ads you love and access them anytime.</p>
+      <a href="login.html" class="btn-post" style="display:inline-block;padding:12px 28px">Login / Register</a>
+    </div>`;
+} else {
+  document.getElementById('authLink').textContent = '👤 '+session.name.split(' ')[0];
+  renderWishlist();
+}
+
+function renderWishlist() {
+  const wl  = DB.getWishlist(session.id);
+  const ads = wl.map(id=>DB.getAdById(id)).filter(Boolean).filter(a=>a.status==='active');
+  const box = document.getElementById('wishlistContent');
+
+  if (!ads.length) {
+    box.innerHTML=`
+      <div style="text-align:center;padding:80px 20px">
+        <div style="font-size:4rem;margin-bottom:20px">🤍</div>
+        <h2 style="margin-bottom:12px">Your wishlist is empty</h2>
+        <p style="color:var(--text2);margin-bottom:24px">Browse ads and tap ❤️ to save them here.</p>
+        <a href="browse.html" class="btn-post" style="display:inline-block;padding:12px 28px">Browse Ads</a>
+      </div>`;
+    return;
+  }
+
+  box.innerHTML = `<div class="ads-grid">${ads.map(ad=>{
+    const img = ad.images?.length ? ad.images[0]
+      : `https://ui-avatars.com/api/?name=${encodeURIComponent(ad.title.substr(0,2))}&background=1e293b&color=f59e0b&size=300&bold=true`;
+    const cat = DB.getCategoryById(ad.category);
+    return `
+    <div class="ad-card">
+      ${ad.isFeatured?'<div class="badge-featured">⭐ Featured</div>':''}
+      <div class="ad-img-wrap" onclick="window.location.href='listing.html?id=${ad.id}'">
+        <img src="${img}" alt="${ad.title}" loading="lazy"/>
+      </div>
+      <div class="ad-body">
+        <div class="ad-category">${cat?.name||ad.category} › ${ad.subcategory||''}</div>
+        <h3 class="ad-title" onclick="window.location.href='listing.html?id=${ad.id}'">${ad.title}</h3>
+        <div class="ad-price">${DB.formatPrice(ad.price,ad.priceType)}</div>
+        <div class="ad-meta"><span>📍 ${ad.location}</span><span>${DB.timeAgo(ad.createdAt)}</span></div>
+        <div class="ad-footer">
+          <span class="ad-seller">${ad.sellerName}</span>
+          <div class="ad-actions">
+            <button class="wish-btn wished" onclick="removeWish('${ad.id}')">❤️</button>
+            <button class="contact-btn" onclick="window.location.href='listing.html?id=${ad.id}'">View →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}</div>
+  <p style="color:var(--text2);margin-top:16px;font-size:.85rem">❤️ ${ads.length} saved ad${ads.length>1?'s':''}</p>`;
+}
+
+function removeWish(adId) {
+  DB.toggleWishlist(session.id, adId);
+  renderWishlist();
+}
+function clearAll() {
+  if (!confirm('Remove all saved ads?')) return;
+  const wl = DB.getWishlist(session.id);
+  wl.forEach(id=>DB.toggleWishlist(session.id,id));
+  renderWishlist();
+}
+</script>
+</body>
+</html>

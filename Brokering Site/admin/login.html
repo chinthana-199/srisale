@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Login — ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/dashboard.css"/>
+<style>
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,rgba(239,68,68,.12) 0%,var(--bg) 60%);padding:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:44px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.top{text-align:center;margin-bottom:32px}
+.big-logo{font-size:2.4rem;font-weight:800}
+.big-logo .s{background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.role-badge{display:inline-block;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:4px 14px;border-radius:50px;font-size:.8rem;font-weight:700;margin-top:6px}
+.f-group{margin-bottom:16px}
+.f-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text2);margin-bottom:6px}
+.f-group input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:13px 14px;border-radius:10px;font-size:.9rem;outline:none;font-family:inherit;transition:border-color .2s}
+.f-group input:focus{border-color:#ef4444}
+.pw{position:relative}
+.pw input{padding-right:44px}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text2);cursor:pointer;font-size:1rem}
+.sub-btn{width:100%;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-weight:700;border:none;padding:14px;border-radius:12px;font-size:1rem;font-family:inherit;transition:opacity .2s}
+.sub-btn:hover{opacity:.88}
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:14px;display:none}
+.suc{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#34d399;padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:14px;display:none}
+.hint{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:12px;margin-top:16px;font-size:.8rem;color:var(--text2);text-align:center}
+.links{display:flex;justify-content:center;gap:20px;margin-top:16px;font-size:.83rem}
+.links a{color:var(--text3);transition:color .2s}.links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="big-logo"><span class="s">ශ්‍රී</span>Sale</div>
+    <div class="role-badge">🔐 Admin Control Panel</div>
+    <div style="color:var(--text3);font-size:.82rem;margin-top:8px">Authorized personnel only</div>
+  </div>
+
+  <div class="err" id="errMsg"></div>
+  <div class="suc" id="sucMsg"></div>
+
+  <div class="f-group">
+    <label>Admin Email</label>
+    <input type="email" id="email" placeholder="admin@srisale.lk" autocomplete="username"/>
+  </div>
+  <div class="f-group">
+    <label>Password</label>
+    <div class="pw">
+      <input type="password" id="pass" placeholder="Enter admin password" autocomplete="current-password"/>
+      <button class="eye" onclick="toggleEye()">👁</button>
+    </div>
+  </div>
+  <button class="sub-btn" onclick="doLogin()">🔐 Access Admin Panel</button>
+
+  <div class="links">
+    <a href="../buyer/index.html">← Buyer Site</a>
+    <a href="../seller/login.html">Seller Portal</a>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+const s = DB.getSession();
+if (s && s.role === 'admin') window.location.href = 'index.html';
+
+function toggleEye() {
+  const el = document.getElementById('pass');
+  el.type = el.type==='password'?'text':'password';
+}
+
+function showErr(msg) {
+  const el=document.getElementById('errMsg');
+  el.textContent=msg; el.style.display='block';
+  setTimeout(()=>{ el.style.display='none'; }, 4000);
+}
+function showSuc(msg) {
+  const el=document.getElementById('sucMsg');
+  el.textContent=msg; el.style.display='block';
+}
+
+function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value;
+  if (!email||!pass) { showErr('Please enter email and password.'); return; }
+  const r = DB.login(email, pass, 'admin');
+  if (r.error)          { showErr(r.error); return; }
+  if (!DB.getRoles(r).includes('admin')){ DB.clearSession(); showErr('Access denied. Admin credentials required.'); return; }
+  showSuc('✅ Authentication successful. Loading dashboard…');
+  setTimeout(()=>window.location.href='index.html', 700);
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Browse Ads — ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="buyer.css"/>
+<style>
+.browse-layout{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start}
+.filters-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:sticky;top:88px}
+.filters-panel h3{font-size:1rem;font-weight:700;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.clear-btn{font-size:0.78rem;color:var(--gold);cursor:pointer;background:none;border:none;font-family:inherit}
+.filter-group{margin-bottom:20px}
+.filter-group label{display:block;font-size:0.82rem;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.filter-group select,.filter-group input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:0.88rem;outline:none;font-family:inherit}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--gold)}
+.price-row{display:flex;gap:8px}
+.price-row input{flex:1}
+.apply-btn{width:100%;background:linear-gradient(135deg,var(--gold),#f97316);color:#0f172a;font-weight:700;border:none;padding:12px;border-radius:10px;font-size:0.9rem;margin-top:4px}
+.results-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.results-count{color:var(--text2);font-size:0.9rem}
+.results-count strong{color:var(--text)}
+.sort-row{display:flex;align-items:center;gap:10px}
+.sort-row label{font-size:0.85rem;color:var(--text2)}
+.sort-row select{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:0.85rem;outline:none}
+.view-btns button{background:none;border:1px solid var(--border);color:var(--text2);padding:8px 12px;border-radius:8px;transition:all .2s}
+.view-btns button.active,.view-btns button:hover{border-color:var(--gold);color:var(--gold)}
+.ads-list{display:flex;flex-direction:column;gap:16px}
+.ad-card-list{display:flex;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .25s}
+.ad-card-list:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.ad-card-list .ad-img-wrap{width:200px;flex-shrink:0;height:160px}
+.ad-card-list .ad-body{flex:1;padding:18px}
+.ad-card-list .ad-title{font-size:1.05rem}
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:36px}
+.page-btn{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .2s;font-family:inherit}
+.page-btn:hover,.page-btn.active{background:var(--gold);border-color:var(--gold);color:#0f172a;font-weight:700}
+.tag-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tag{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:4px 12px;border-radius:50px;font-size:0.8rem;display:flex;align-items:center;gap:6px}
+.tag button{background:none;border:none;color:var(--text2);cursor:pointer;font-size:0.9rem;line-height:1}
+.no-results{text-align:center;padding:60px 20px;color:var(--text2)}
+.no-results .no-icon{font-size:4rem;margin-bottom:16px}
+@media(max-width:900px){.browse-layout{grid-template-columns:1fr}.filters-panel{position:static;display:none}.filters-panel.mobile-open{display:block}.filter-toggle-btn{display:flex}}
+.filter-toggle-btn{display:none;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:10px;font-family:inherit;font-size:.9rem;margin-bottom:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="header" id="mainHeader">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-sinhala">ශ්‍රී</span><span class="logo-sale">Sale</span></a>
+    <div class="search-bar">
+      <div class="search-icon">🔍</div>
+      <input type="text" id="globalSearch" placeholder="Search ads…" autocomplete="off"/>
+      <select id="searchLocation">
+        <option value="">All Sri Lanka</option>
+        <option>Colombo</option><option>Gampaha</option><option>Kandy</option>
+        <option>Galle</option><option>Kurunegala</option><option>Negombo</option>
+        <option>Jaffna</option><option>Matara</option><option>Anuradhapura</option>
+      </select>
+      <button class="search-btn" onclick="applyFilters()">Search</button>
+    </div>
+    <nav class="header-nav">
+      <a href="wishlist.html" class="nav-link">❤️ Wishlist</a>
+      <a href="login.html" class="nav-link" id="authLink">Login</a>
+      <a href="../seller/post-ad.html" class="btn-post">+ Post FREE Ad</a>
+    </nav>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+  <div class="cat-nav"><div class="cat-nav-inner" id="catNavInner"></div></div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a><a href="wishlist.html">❤️ Wishlist</a>
+  <a href="login.html">Login</a><a href="../seller/post-ad.html">+ Post Ad</a>
+</div>
+
+<div class="section" style="padding-top:32px">
+  <div class="container">
+    <!-- Active filter tags -->
+    <div class="tag-filters" id="tagFilters"></div>
+    <button class="filter-toggle-btn" id="filterToggle" onclick="toggleFilters()">🔽 Filters</button>
+
+    <div class="browse-layout">
+      <!-- FILTERS PANEL -->
+      <aside class="filters-panel" id="filtersPanel">
+        <h3>Filters <button class="clear-btn" onclick="clearFilters()">Clear all</button></h3>
+
+        <div class="filter-group">
+          <label>Category</label>
+          <select id="fCategory" onchange="loadSubcats()">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Subcategory</label>
+          <select id="fSubcategory"><option value="">All Subcategories</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Location</label>
+          <select id="fLocation">
+            <option value="">All Sri Lanka</option>
+            <option>Colombo</option><option>Gampaha</option><option>Kandy</option>
+            <option>Galle</option><option>Kurunegala</option><option>Negombo</option>
+            <option>Jaffna</option><option>Matara</option><option>Anuradhapura</option>
+            <option>Piliyandala</option><option>Nugegoda</option><option>Rajagiriya</option>
+            <option>Maharagama</option><option>Kalutara</option><option>Ratnapura</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Condition</label>
+          <select id="fCondition">
+            <option value="">Any Condition</option>
+            <option value="new">Brand New</option>
+            <option value="used">Used</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Price Range (Rs.)</label>
+          <div class="price-row">
+            <input type="number" id="fMinPrice" placeholder="Min"/>
+            <input type="number" id="fMaxPrice" placeholder="Max"/>
+          </div>
+        </div>
+        <button class="apply-btn" onclick="applyFilters()">Apply Filters</button>
+      </aside>
+
+      <!-- RESULTS -->
+      <div>
+        <div class="results-header">
+          <div class="results-count" id="resultsCount">Loading ads…</div>
+          <div class="sort-row">
+            <label>Sort:</label>
+            <select id="fSort" onchange="applyFilters()">
+              <option value="featured">Featured First</option>
+              <option value="newest">Newest First</option>
+              <option value="price_asc">Price: Low → High</option>
+              <option value="price_desc">Price: High → Low</option>
+            </select>
+            <div class="view-btns">
+              <button id="gridBtn" class="active" onclick="setView('grid')" title="Grid view">⊞</button>
+              <button id="listBtn" onclick="setView('list')" title="List view">☰</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="adsContainer" class="ads-grid"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <p>© 2026 <strong>ශ්‍රී Sale</strong>. Sri Lanka's Most Advanced Marketplace 🇱🇰</p>
+      <a href="index.html" style="color:var(--gold)">← Back to Home</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../shared/db.js"></script>
+<script>
+const PAGE_SIZE = 12;
+let currentPage = 1;
+let currentView = 'grid';
+let currentAds  = [];
+
+// Read URL params
+const params = new URLSearchParams(location.search);
+
+// Populate category nav
+document.getElementById('catNavInner').innerHTML = DB.getCategories().map(c =>
+  `<a class="cat-nav-item" href="browse.html?cat=${c.id}">${c.icon} ${c.name}</a>`
+).join('');
+
+// Populate category filter
+const catSel = document.getElementById('fCategory');
+DB.getCategories().forEach(c => {
+  catSel.innerHTML += `<option value="${c.id}">${c.icon} ${c.name}</option>`;
+});
+
+// Pre-fill filters from URL
+if (params.get('cat'))       { catSel.value = params.get('cat'); loadSubcats(); }
+if (params.get('location'))  document.getElementById('fLocation').value   = params.get('location');
+if (params.get('condition')) document.getElementById('fCondition').value  = params.get('condition');
+if (params.get('minPrice'))  document.getElementById('fMinPrice').value   = params.get('minPrice');
+if (params.get('maxPrice'))  document.getElementById('fMaxPrice').value   = params.get('maxPrice');
+if (params.get('sort'))      document.getElementById('fSort').value       = params.get('sort');
+if (params.get('q'))         document.getElementById('globalSearch').value= params.get('q');
+if (params.get('subcategory')) { setTimeout(()=>{ document.getElementById('fSubcategory').value = params.get('subcategory'); },50); }
+
+function loadSubcats() {
+  const catId  = document.getElementById('fCategory').value;
+  const cat    = DB.getCategoryById(catId);
+  const sub    = document.getElementById('fSubcategory');
+  sub.innerHTML = '<option value="">All Subcategories</option>';
+  if (cat) cat.subcategories.forEach(s => { sub.innerHTML += `<option value="${s}">${s}</option>`; });
+}
+
+function getFilters() {
+  return {
+    category:    document.getElementById('fCategory').value,
+    subcategory: document.getElementById('fSubcategory').value,
+    location:    document.getElementById('fLocation').value || document.getElementById('searchLocation')?.value || '',
+    condition:   document.getElementById('fCondition').value,
+    minPrice:    document.getElementById('fMinPrice').value,
+    maxPrice:    document.getElementById('fMaxPrice').value,
+    sort:        document.getElementById('fSort').value,
+    featured:    params.get('featured') === 'true'
+  };
+}
+
+function applyFilters() {
+  currentPage = 1;
+  const q = document.getElementById('globalSearch').value.trim();
+  const f = getFilters();
+  currentAds = DB.searchAds(q, f);
+  if (f.featured) currentAds = currentAds.filter(a => a.isFeatured);
+  renderTags(q, f);
+  renderAds();
+}
+
+function renderTags(q, f) {
+  const box = document.getElementById('tagFilters');
+  const tags = [];
+  if (q) tags.push({ label: `"${q}"`, key: 'q' });
+  if (f.category)    { const c = DB.getCategoryById(f.category); tags.push({ label: c?.name||f.category, key:'cat' }); }
+  if (f.subcategory) tags.push({ label: f.subcategory, key:'sub' });
+  if (f.location)    tags.push({ label: '📍 '+f.location, key:'loc' });
+  if (f.condition)   tags.push({ label: f.condition==='new'?'Brand New':'Used', key:'cond' });
+  if (f.minPrice)    tags.push({ label: 'Min: Rs.'+parseInt(f.minPrice).toLocaleString(), key:'minP' });
+  if (f.maxPrice)    tags.push({ label: 'Max: Rs.'+parseInt(f.maxPrice).toLocaleString(), key:'maxP' });
+  box.innerHTML = tags.map(t =>
+    `<div class="tag">${t.label} <button onclick="removeTag('${t.key}')">×</button></div>`
+  ).join('');
+}
+
+function removeTag(key) {
+  const map = { q:'globalSearch', cat:'fCategory', sub:'fSubcategory', loc:'fLocation', cond:'fCondition', minP:'fMinPrice', maxP:'fMaxPrice' };
+  const el = document.getElementById(map[key]);
+  if (el) el.value = '';
+  applyFilters();
+}
+
+function clearFilters() {
+  ['fCategory','fSubcategory','fLocation','fCondition','fMinPrice','fMaxPrice','globalSearch'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  applyFilters();
+}
+
+function adCard(ad) {
+  const session = DB.getSession();
+  const isWished = session ? DB.getWishlist(session.id).includes(ad.id) : false;
+  const img = ad.images?.length ? ad.images[0]
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(ad.title.substr(0,2))}&background=1e293b&color=f59e0b&size=300&bold=true`;
+  const condBadge = ad.condition === 'new' ? '<span style="background:#10b981;color:#fff;font-size:.7rem;padding:2px 8px;border-radius:50px">NEW</span>' : '';
+  return `
+  <div class="ad-card" data-id="${ad.id}">
+    ${ad.isFeatured?'<div class="badge-featured">⭐ Featured</div>':''}
+    <div class="ad-img-wrap" onclick="goListing('${ad.id}')">
+      <img src="${img}" alt="${ad.title}" loading="lazy"/>
+    </div>
+    <div class="ad-body">
+      <div class="ad-category">${DB.getCategoryById(ad.category)?.name||ad.category} ${ad.subcategory?'› '+ad.subcategory:''}</div>
+      <h3 class="ad-title" onclick="goListing('${ad.id}')">${ad.title}</h3>
+      <div class="ad-price">${DB.formatPrice(ad.price,ad.priceType)} ${condBadge}</div>
+      <div class="ad-meta">
+        <span>📍 ${ad.location}</span>
+        <span>${DB.timeAgo(ad.createdAt)}</span>
+      </div>
+      <div class="ad-footer">
+        <span class="ad-seller">👤 ${ad.sellerName||'Seller'}</span>
+        <div class="ad-actions">
+          <button class="wish-btn ${isWished?'wished':''}" onclick="toggleWish('${ad.id}',this)">${isWished?'❤️':'🤍'}</button>
+          <button class="contact-btn" onclick="goListing('${ad.id}')">View →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function adCardList(ad) {
+  const img = ad.images?.length ? ad.images[0]
+    : `https://ui-avatars.com/api/?name=${encodeURIComponent(ad.title.substr(0,2))}&background=1e293b&color=f59e0b&size=300&bold=true`;
+  return `
+  <div class="ad-card-list" onclick="goListing('${ad.id}')">
+    <div class="ad-img-wrap" style="width:200px;height:160px;flex-shrink:0">
+      <img src="${img}" alt="${ad.title}" loading="lazy"/>
+    </div>
+    <div class="ad-body">
+      ${ad.isFeatured?'<div class="badge-featured" style="position:relative;top:0;left:0;display:inline-block;margin-bottom:8px">⭐ Featured</div>':''}
+      <div class="ad-category">${DB.getCategoryById(ad.category)?.name||ad.category}</div>
+      <h3 class="ad-title">${ad.title}</h3>
+      <div class="ad-price">${DB.formatPrice(ad.price,ad.priceType)}</div>
+      <div class="ad-meta">
+        <span>📍 ${ad.location}</span>
+        <span>👁 ${ad.views} views</span>
+        <span>${DB.timeAgo(ad.createdAt)}</span>
+      </div>
+      <div class="ad-seller">👤 ${ad.sellerName}</div>
+    </div>
+  </div>`;
+}
+
+function renderAds() {
+  const container = document.getElementById('adsContainer');
+  const total = currentAds.length;
+  const start = (currentPage-1)*PAGE_SIZE;
+  const page  = currentAds.slice(start, start+PAGE_SIZE);
+  document.getElementById('resultsCount').innerHTML = `<strong>${total.toLocaleString()}</strong> ads found`;
+
+  if (!total) {
+    container.innerHTML = `<div class="no-results"><div class="no-icon">🔍</div><h3>No ads found</h3><p>Try adjusting your filters or search term.</p></div>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = currentView === 'grid'
+    ? page.map(adCard).join('')
+    : page.map(adCardList).join('');
+  container.className = currentView === 'grid' ? 'ads-grid' : 'ads-list';
+
+  renderPagination(total);
+}
+
+function renderPagination(total) {
+  const pages = Math.ceil(total/PAGE_SIZE);
+  if (pages <= 1) { document.getElementById('pagination').innerHTML=''; return; }
+  let html = '';
+  if (currentPage>1) html += `<button class="page-btn" onclick="goPage(${currentPage-1})">← Prev</button>`;
+  for (let i=Math.max(1,currentPage-2); i<=Math.min(pages,currentPage+2); i++) {
+    html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  if (currentPage<pages) html += `<button class="page-btn" onclick="goPage(${currentPage+1})">Next →</button>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+function goPage(p) { currentPage=p; renderAds(); window.scrollTo({top:0,behavior:'smooth'}); }
+function goListing(id) { window.location.href = `listing.html?id=${id}`; }
+function setView(v) {
+  currentView = v;
+  document.getElementById('gridBtn').classList.toggle('active', v==='grid');
+  document.getElementById('listBtn').classList.toggle('active', v==='list');
+  renderAds();
+}
+function toggleWish(adId,btn) {
+  const s = DB.getSession();
+  if (!s) { window.location.href='login.html'; return; }
+  const wl = DB.toggleWishlist(s.id,adId);
+  const isIn = wl.includes(adId);
+  btn.textContent = isIn?'❤️':'🤍';
+  btn.classList.toggle('wished',isIn);
+}
+function toggleFilters() { document.getElementById('filtersPanel').classList.toggle('mobile-open'); }
+
+// Auth
+const sess = DB.getSession();
+if (sess) { document.getElementById('authLink').textContent='👤 '+sess.name.split(' ')[0]; document.getElementById('authLink').href='wishlist.html'; }
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));
+window.addEventListener('scroll',()=>document.getElementById('mainHeader').classList.toggle('scrolled',scrollY>50));
+document.getElementById('globalSearch').addEventListener('keydown',e=>{ if(e.key==='Enter') applyFilters(); });
+
+applyFilters();
+</script>
+</body>
+</html>

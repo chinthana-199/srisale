@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ශ්‍රී Sale — Sri Lanka's Most Advanced Marketplace</title>
+<meta name="description" content="Buy and sell vehicles, property, electronics, jobs, and more on ශ්‍රී Sale — Sri Lanka's smartest classified marketplace."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="buyer.css"/>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header" id="mainHeader">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-sinhala">ශ්‍රී</span>
+      <span class="logo-sale">Sale</span>
+    </a>
+
+    <div class="search-bar" id="searchBar">
+      <div class="search-icon">🔍</div>
+      <input type="text" id="globalSearch" placeholder="Search for anything…" autocomplete="off"/>
+      <select id="searchLocation">
+        <option value="">All Sri Lanka</option>
+        <option>Colombo</option><option>Gampaha</option><option>Kandy</option>
+        <option>Galle</option><option>Kurunegala</option><option>Negombo</option>
+        <option>Jaffna</option><option>Matara</option><option>Anuradhapura</option>
+        <option>Badulla</option><option>Ratnapura</option><option>Kalutara</option>
+      </select>
+      <button class="search-btn" onclick="doSearch()">Search</button>
+      <!-- Live suggestions -->
+      <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+
+    <nav class="header-nav">
+      <a href="wishlist.html" class="nav-link">❤️ Wishlist</a>
+      <a href="login.html" class="nav-link" id="authLink">Login</a>
+      <a href="../seller/post-ad.html" class="btn-post">+ Post FREE Ad</a>
+    </nav>
+
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+
+  <!-- Category nav bar -->
+  <div class="cat-nav" id="catNav">
+    <div class="cat-nav-inner" id="catNavInner">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="browse.html">Browse Ads</a>
+  <a href="wishlist.html">❤️ Wishlist</a>
+  <a href="login.html">Login / Register</a>
+  <a href="../seller/login.html">Sell on ශ්‍රී Sale</a>
+  <a href="../admin/login.html">Admin</a>
+</div>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="hero-blob b1"></div>
+    <div class="hero-blob b2"></div>
+    <div class="hero-blob b3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🇱🇰 Sri Lanka's #1 Marketplace</div>
+    <h1>Find the <span class="gradient-text">Best Deals</span><br/>Across Sri Lanka</h1>
+    <p class="hero-sub">Buy &amp; sell vehicles, property, electronics, jobs, and more — faster, safer, smarter.</p>
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-item"><span id="stat-ads">0</span><small>Active Ads</small></div>
+      <div class="stat-item"><span id="stat-cats">12</span><small>Categories</small></div>
+      <div class="stat-item"><span id="stat-sellers">0</span><small>Sellers</small></div>
+      <div class="stat-item"><span id="stat-cities">25+</span><small>Cities</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CATEGORIES ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Browse by Category</h2>
+      <a href="browse.html" class="see-all">See all →</a>
+    </div>
+    <div class="cat-grid" id="catGrid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FEATURED ADS ═══════════ -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-head">
+      <h2>⭐ Featured Ads</h2>
+      <a href="browse.html?featured=true" class="see-all">View all →</a>
+    </div>
+    <div class="ads-grid" id="featuredGrid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ LATEST ADS ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>🕐 Latest Ads</h2>
+      <a href="browse.html" class="see-all">Browse all →</a>
+    </div>
+    <div class="ads-grid" id="latestGrid">
+      <!-- filled by JS -->
+    </div>
+    <div class="center-btn">
+      <a href="browse.html" class="btn-outline">Load More Ads</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ WHY US ═══════════ -->
+<section class="section section-dark">
+  <div class="container">
+    <h2 class="text-center">Why Choose <span class="logo-sinhala">ශ්‍රී</span>Sale?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Posting</h3>
+        <p>Post your ad in under 2 minutes and reach thousands of buyers across Sri Lanka.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Safe &amp; Secure</h3>
+        <p>Verified sellers, real-time chat, and buyer protection built into every transaction.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>Smart Search</h3>
+        <p>Advanced filters and instant search suggestions help you find exactly what you want.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Seller Analytics</h3>
+        <p>Track your ad views, inquiries, and performance with a real-time analytics dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <h3>WhatsApp Connect</h3>
+        <p>Contact sellers directly via WhatsApp for faster, easier communication.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Mobile Friendly</h3>
+        <p>Perfectly optimized for all devices — desktop, tablet, and mobile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SELL CTA ═══════════ -->
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <div class="cta-left">
+        <h2>Start Selling Today — It's FREE!</h2>
+        <p>Join thousands of sellers earning money on <strong>ශ්‍රී Sale</strong>. Post your first ad for free and reach buyers across Sri Lanka instantly.</p>
+        <div class="cta-buttons">
+          <a href="../seller/login.html" class="btn-cta-primary">Create Seller Account</a>
+          <a href="browse.html" class="btn-cta-secondary">Browse Ads First</a>
+        </div>
+      </div>
+      <div class="cta-emoji">🛒</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo"><span class="logo-sinhala">ශ්‍රී</span>Sale</div>
+        <p>Sri Lanka's most advanced classified marketplace. Buy, sell, and discover great deals nationwide.</p>
+        <div class="footer-contact">
+          <span>📞 011 2 350 350</span>
+          <span>✉️ support@srisale.lk</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Marketplace</h4>
+        <a href="browse.html">Browse All Ads</a>
+        <a href="browse.html?cat=vehicles">Vehicles</a>
+        <a href="browse.html?cat=property">Property</a>
+        <a href="browse.html?cat=electronics">Electronics</a>
+        <a href="browse.html?cat=jobs">Jobs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Sellers</h4>
+        <a href="../seller/login.html">Sell on ශ්‍රී Sale</a>
+        <a href="../seller/post-ad.html">Post Free Ad</a>
+        <a href="../seller/index.html">Seller Dashboard</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Safety Tips</a>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Privacy Policy</a>
+        <a href="../admin/login.html">Admin Login</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 <strong>ශ්‍රී Sale</strong>. All rights reserved. Made with ❤️ in Sri Lanka 🇱🇰</p>
+      <div class="lang-btns">
+        <button class="lang-btn active">English</button>
+        <button class="lang-btn">සිංහල</button>
+        <button class="lang-btn">தமிழ்</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════ QUICK VIEW MODAL ═══════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" id="adModal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+// ── Render Category Nav ────────────────────────────────────────
+function renderCatNav() {
+  const cats = DB.getCategories();
+  document.getElementById('catNavInner').innerHTML = cats.map(c =>
+    `<a class="cat-nav-item" href="browse.html?cat=${c.id}">
+       <span>${c.icon}</span> ${c.name}
+     </a>`
+  ).join('');
+}
+
+// ── Render Category Grid ───────────────────────────────────────
+function renderCatGrid() {
+  const cats = DB.getCategories();
+  const ads  = DB.getActiveAds();
+  document.getElementById('catGrid').innerHTML = cats.map(c => {
+    const count = ads.filter(a => a.category === c.id).length;
+    return `
+      <a class="cat-card" href="browse.html?cat=${c.id}" style="--cat-color:${c.color}">
+        <div class="cat-card-icon">${c.icon}</div>
+        <div class="cat-card-name">${c.name}</div>
+        <div class="cat-card-count">${count.toLocaleString()} ads</div>
+      </a>`;
+  }).join('');
+}
+
+// ── Ad Card ───────────────────────────────────────────────────
+function adCard(ad, session) {
+  const isWished = session ? DB.getWishlist(session.id).includes(ad.id) : false;
+  const img = ad.images && ad.images.length ? ad.images[0]
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent(ad.title)}&background=1e293b&color=f59e0b&size=300&bold=true`;
+  return `
+    <div class="ad-card" data-id="${ad.id}">
+      ${ad.isFeatured ? '<div class="badge-featured">⭐ Featured</div>' : ''}
+      <div class="ad-img-wrap" onclick="openListing('${ad.id}')">
+        <img src="${img}" alt="${ad.title}" loading="lazy"/>
+        ${ad.images && ad.images.length > 1 ? `<div class="img-count">+${ad.images.length-1}</div>` : ''}
+      </div>
+      <div class="ad-body">
+        <div class="ad-category">${getCatName(ad.category)} › ${ad.subcategory||''}</div>
+        <h3 class="ad-title" onclick="openListing('${ad.id}')">${ad.title}</h3>
+        <div class="ad-price">${DB.formatPrice(ad.price, ad.priceType)}</div>
+        <div class="ad-meta">
+          <span class="ad-location">📍 ${ad.location}</span>
+          <span class="ad-time">${DB.timeAgo(ad.createdAt)}</span>
+        </div>
+        <div class="ad-footer">
+          <span class="ad-seller">${ad.sellerName||'Seller'}</span>
+          <div class="ad-actions">
+            <button class="wish-btn ${isWished?'wished':''}" onclick="toggleWish('${ad.id}',this)" title="Save">
+              ${isWished?'❤️':'🤍'}
+            </button>
+            <button class="contact-btn" onclick="openListing('${ad.id}')">View →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getCatName(id) {
+  const c = DB.getCategoryById(id);
+  return c ? c.name : id;
+}
+
+// ── Render Grids ───────────────────────────────────────────────
+function renderGrids() {
+  const session  = DB.getSession();
+  const featured = DB.getFeaturedAds().slice(0,8);
+  const latest   = DB.getActiveAds().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,12);
+
+  const fg = document.getElementById('featuredGrid');
+  const lg = document.getElementById('latestGrid');
+
+  fg.innerHTML = featured.length
+    ? featured.map(a => adCard(a, session)).join('')
+    : '<p class="no-ads">No featured ads yet.</p>';
+
+  lg.innerHTML = latest.length
+    ? latest.map(a => adCard(a, session)).join('')
+    : '<p class="no-ads">No ads yet. Be the first to post!</p>';
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function renderStats() {
+  const s = DB.getStats();
+  animateCount('stat-ads',     s.activeAds);
+  animateCount('stat-sellers', s.totalSellers);
+}
+
+function animateCount(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let current = 0;
+  const step = Math.max(1, Math.ceil(target / 60));
+  const t = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current.toLocaleString();
+    if (current >= target) clearInterval(t);
+  }, 20);
+}
+
+// ── Auth state ─────────────────────────────────────────────────
+function checkAuth() {
+  const s = DB.getSession();
+  const link = document.getElementById('authLink');
+  if (s) {
+    link.textContent = '👤 ' + s.name.split(' ')[0];
+    const roles = DB.getRoles(s);
+    link.href = roles.includes('admin')  ? '../admin/index.html'
+              : roles.includes('seller') ? '../seller/index.html'
+              : 'wishlist.html';
+  }
+}
+
+// ── Wishlist toggle ────────────────────────────────────────────
+function toggleWish(adId, btn) {
+  const s = DB.getSession();
+  if (!s) { window.location.href = 'login.html'; return; }
+  const wl = DB.toggleWishlist(s.id, adId);
+  const isIn = wl.includes(adId);
+  btn.textContent = isIn ? '❤️' : '🤍';
+  btn.classList.toggle('wished', isIn);
+}
+
+// ── Navigate to listing ────────────────────────────────────────
+function openListing(id) {
+  window.location.href = `listing.html?id=${id}`;
+}
+
+// ── Search ─────────────────────────────────────────────────────
+function doSearch() {
+  const q   = document.getElementById('globalSearch').value.trim();
+  const loc = document.getElementById('searchLocation').value;
+  const params = new URLSearchParams();
+  if (q)   params.set('q', q);
+  if (loc) params.set('location', loc);
+  window.location.href = 'browse.html?' + params.toString();
+}
+
+document.getElementById('globalSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// Live suggestions
+document.getElementById('globalSearch').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  const box = document.getElementById('searchSuggestions');
+  if (q.length < 2) { box.style.display='none'; return; }
+  const results = DB.searchAds(q).slice(0,5);
+  if (!results.length) { box.style.display='none'; return; }
+  box.innerHTML = results.map(a =>
+    `<div class="suggestion-item" onclick="openListing('${a.id}')">
+       <span>${a.title}</span>
+       <small>${getCatName(a.category)} • ${a.location}</small>
+     </div>`
+  ).join('');
+  box.style.display = 'block';
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-bar'))
+    document.getElementById('searchSuggestions').style.display='none';
+});
+
+// ── Hamburger ──────────────────────────────────────────────────
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+
+// ── Header scroll effect ───────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── Modal ──────────────────────────────────────────────────────
+function openModal(id) {
+  const ad = DB.getAdById(id);
+  if (!ad) return;
+  DB.incrementViews(id);
+  const wa = `https://wa.me/94${ad.sellerPhone?.replace(/^0/,'')}?text=${encodeURIComponent('Hi, I saw your ad "'+ad.title+'" on ශ්‍රී Sale. Is it still available?')}`;
+  document.getElementById('modalContent').innerHTML = `
+    <h2 style="margin-bottom:8px">${ad.title}</h2>
+    <div style="color:#f59e0b;font-size:1.4rem;font-weight:700;margin-bottom:12px">${DB.formatPrice(ad.price,ad.priceType)}</div>
+    <p style="color:#94a3b8;margin-bottom:16px">${ad.description}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <span style="background:#1e293b;padding:6px 12px;border-radius:8px">📍 ${ad.location}</span>
+      <span style="background:#1e293b;padding:6px 12px;border-radius:8px">📦 ${ad.condition==='new'?'Brand New':'Used'}</span>
+      <span style="background:#1e293b;padding:6px 12px;border-radius:8px">👁️ ${ad.views} views</span>
+    </div>
+    <div style="background:#1e293b;padding:16px;border-radius:12px;margin-bottom:16px">
+      <strong>${ad.sellerName}</strong>
+      <div style="color:#94a3b8;margin-top:4px">📞 ${ad.sellerPhone}</div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <a href="${wa}" target="_blank" style="flex:1;background:#25d366;color:white;padding:12px;border-radius:10px;text-align:center;text-decoration:none;font-weight:600">💬 WhatsApp</a>
+      <a href="listing.html?id=${id}" style="flex:1;background:#f59e0b;color:#0f172a;padding:12px;border-radius:10px;text-align:center;text-decoration:none;font-weight:600">View Full Ad</a>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+// ── Init ───────────────────────────────────────────────────────
+renderCatNav();
+renderCatGrid();
+renderGrids();
+renderStats();
+checkAuth();
+</script>
+</body>
+</html>

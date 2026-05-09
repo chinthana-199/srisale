@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Manage Listings — Admin | ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/dashboard.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div><span class="logo-s">ශ්‍රී</span><span class="logo-sale">Sale</span></div><div class="sidebar-role">Admin Control Panel</div></div>
+  <div class="sidebar-user"><div class="user-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626)">A</div><div class="user-info"><strong>Admin</strong><small>admin@srisale.lk</small></div></div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="index.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item active" href="listings.html"><span class="icon">📋</span> All Listings</a>
+    <a class="nav-item" href="sellers.html"><span class="icon">🏪</span> Sellers</a>
+    <a class="nav-item" href="buyers.html"><span class="icon">👤</span> Buyers</a>
+    <a class="nav-item" href="categories.html"><span class="icon">🗂</span> Categories</a>
+    <a class="nav-item" href="../buyer/index.html" target="_blank"><span class="icon">🌐</span> View Live Site</a>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="DB.clearSession();window.location.href='login.html'">🚪 Logout</button></div>
+</aside>
+
+<div class="main-area">
+  <div class="topbar">
+    <div class="topbar-title"><h2>All Listings</h2><p>Approve, reject, feature, or delete ads</p></div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="renderAds()">🔄 Refresh</button>
+      <button class="topbar-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Status Tabs -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn btn-gold"  id="tab-all"      onclick="setTab('all')">All</button>
+      <button class="btn btn-ghost" id="tab-pending"  onclick="setTab('pending')">⏳ Pending</button>
+      <button class="btn btn-ghost" id="tab-active"   onclick="setTab('active')">✅ Active</button>
+      <button class="btn btn-ghost" id="tab-rejected" onclick="setTab('rejected')">❌ Rejected</button>
+      <button class="btn btn-ghost" id="tab-featured" onclick="setTab('featured')">⭐ Featured</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row">
+      <input class="search-input" id="adSearch" placeholder="Search by title, seller, location…" oninput="renderAds()" style="flex:1;max-width:360px"/>
+      <select id="catFilter" onchange="renderAds()" style="background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:.85rem;outline:none">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+
+    <div id="bulkBar" style="display:none;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:10px 16px;margin-bottom:12px;display:none;align-items:center;gap:12px">
+      <span id="selCount" style="color:var(--gold);font-weight:600"></span>
+      <button class="btn btn-green btn-sm" onclick="bulkApprove()">✅ Approve All</button>
+      <button class="btn btn-red btn-sm" onclick="bulkReject()">❌ Reject All</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearSel()">✕ Clear</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Listings <span id="listCount" style="color:var(--text3);font-weight:400"></span></h3>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text2);cursor:pointer">
+          <input type="checkbox" id="selectAll" onchange="toggleSelectAll()"/> Select All
+        </label>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>☐</th><th>Photo</th><th>Title & Seller</th><th>Category</th>
+              <th>Price</th><th>Location</th><th>Status</th><th>Views</th><th>Date</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Ad Modal -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal" style="max-width:600px;max-height:85vh;overflow-y:auto">
+    <button class="modal-close" onclick="closeView()">✕</button>
+    <div id="viewContent"></div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+if (!DB.requireAuth('admin','login.html')) {}
+
+// Populate category filter
+const catSel = document.getElementById('catFilter');
+DB.getCategories().forEach(c => { catSel.innerHTML += `<option value="${c.id}">${c.icon} ${c.name}</option>`; });
+
+// Pre-select status from URL
+const urlStatus = new URLSearchParams(location.search).get('status');
+let currentTab = urlStatus || 'all';
+document.getElementById('tab-'+currentTab)?.click();
+
+const selected = new Set();
+
+function setTab(t) {
+  currentTab = t;
+  ['all','pending','active','rejected','featured'].forEach(x => {
+    document.getElementById('tab-'+x).className = 'btn ' + (x===t?'btn-gold':'btn-ghost');
+  });
+  selected.clear();
+  renderAds();
+}
+
+function renderAds() {
+  const q    = (document.getElementById('adSearch').value||'').toLowerCase();
+  const cat  = document.getElementById('catFilter').value;
+  let ads    = DB.getAds();
+
+  if (currentTab==='featured')  ads = ads.filter(a=>a.isFeatured);
+  else if (currentTab!=='all')  ads = ads.filter(a=>a.status===currentTab);
+  if (cat) ads = ads.filter(a=>a.category===cat);
+  if (q)   ads = ads.filter(a=>
+    a.title.toLowerCase().includes(q)||
+    (a.sellerName||'').toLowerCase().includes(q)||
+    (a.location||'').toLowerCase().includes(q)
+  );
+  ads.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+  document.getElementById('listCount').textContent = `(${ads.length})`;
+
+  if (!ads.length) {
+    document.getElementById('adsBody').innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📭</div><h3>No ads found</h3></div></td></tr>`;
+    return;
+  }
+
+  document.getElementById('adsBody').innerHTML = ads.map(a => {
+    const cat = DB.getCategoryById(a.category);
+    const img = a.images?.length ? a.images[0]
+      : `https://ui-avatars.com/api/?name=${encodeURIComponent(a.title.substr(0,2))}&background=1e293b&color=f59e0b&size=100&bold=true`;
+    const chk = selected.has(a.id);
+    return `<tr id="row-${a.id}" style="${a.status==='pending'?'background:rgba(245,158,11,.04)':''}">
+      <td><input type="checkbox" ${chk?'checked':''} onchange="toggleSel('${a.id}',this)"/></td>
+      <td><img class="thumb-sm" src="${img}" alt=""/></td>
+      <td>
+        <div style="font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.title}</div>
+        <div style="font-size:.75rem;color:var(--text3)">${a.sellerName||'Unknown'}</div>
+        ${a.isFeatured?'<span style="font-size:.68rem;color:var(--gold)">⭐ Featured</span>':''}
+      </td>
+      <td style="font-size:.82rem">${cat?.icon||''} ${cat?.name||a.category}</td>
+      <td style="color:var(--gold);font-weight:700;white-space:nowrap">${DB.formatPrice(a.price,a.priceType)}</td>
+      <td style="font-size:.82rem">📍 ${a.location||'—'}</td>
+      <td><span class="badge badge-${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span></td>
+      <td style="font-size:.82rem">👁 ${a.views||0}</td>
+      <td style="font-size:.78rem;color:var(--text2)">${DB.timeAgo(a.createdAt)}</td>
+      <td>
+        <div class="action-group">
+          ${a.status==='pending'?`
+            <button class="btn btn-green btn-sm" onclick="approve('${a.id}')" title="Approve">✅</button>
+            <button class="btn btn-red btn-sm"   onclick="reject('${a.id}')"  title="Reject">❌</button>`:
+          a.status==='active'?`
+            <button class="btn btn-ghost btn-sm" onclick="reject('${a.id}')"  title="Take Down">↩️</button>`:''}
+          <button class="btn btn-${a.isFeatured?'gold':'ghost'} btn-sm" onclick="toggleFeatured('${a.id}')" title="${a.isFeatured?'Remove Featured':'Set Featured'}">⭐</button>
+          <button class="btn btn-blue btn-sm" onclick="viewAd('${a.id}')" title="Preview">👁</button>
+          <button class="btn btn-red btn-sm" onclick="deleteAd('${a.id}')" title="Delete">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function approve(id) { DB.updateAd(id,{status:'active'}); renderAds(); }
+function reject(id)  { DB.updateAd(id,{status:'rejected'}); renderAds(); }
+function deleteAd(id){ if(!confirm('Delete this ad permanently?')) return; DB.deleteAd(id); renderAds(); }
+function toggleFeatured(id) {
+  const ad = DB.getAdById(id);
+  if (ad) DB.updateAd(id,{isFeatured:!ad.isFeatured, status:'active'});
+  renderAds();
+}
+
+function toggleSel(id, cb) {
+  cb.checked ? selected.add(id) : selected.delete(id);
+  updateBulkBar();
+}
+function toggleSelectAll() {
+  const all = document.querySelectorAll('#adsBody input[type=checkbox]');
+  const chk = document.getElementById('selectAll').checked;
+  all.forEach(cb => { cb.checked=chk; chk ? selected.add(cb.closest('tr').id.replace('row-','')) : selected.clear(); });
+  updateBulkBar();
+}
+function updateBulkBar() {
+  const bar = document.getElementById('bulkBar');
+  bar.style.display = selected.size>0 ? 'flex' : 'none';
+  document.getElementById('selCount').textContent = `${selected.size} ad(s) selected`;
+}
+function bulkApprove() { selected.forEach(id=>DB.updateAd(id,{status:'active'})); selected.clear(); updateBulkBar(); renderAds(); }
+function bulkReject()  { selected.forEach(id=>DB.updateAd(id,{status:'rejected'})); selected.clear(); updateBulkBar(); renderAds(); }
+function clearSel()    { selected.clear(); updateBulkBar(); renderAds(); }
+
+function viewAd(id) {
+  const ad = DB.getAdById(id);
+  if (!ad) return;
+  const cat = DB.getCategoryById(ad.category);
+  const img = ad.images?.length ? `<img src="${ad.images[0]}" style="width:100%;height:200px;object-fit:cover;border-radius:10px;margin-bottom:14px"/>` : '';
+  document.getElementById('viewContent').innerHTML = `
+    <h2 style="margin-bottom:8px">${ad.title}</h2>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <span class="badge badge-${ad.status}">${ad.status}</span>
+      ${ad.isFeatured?'<span class="badge" style="background:rgba(245,158,11,.15);color:var(--gold);border:1px solid rgba(245,158,11,.3)">⭐ Featured</span>':''}
+    </div>
+    ${img}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Price</small><div style="color:var(--gold);font-weight:700">${DB.formatPrice(ad.price,ad.priceType)}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Location</small><div>📍 ${ad.location}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Category</small><div>${cat?.name||ad.category}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Condition</small><div>${ad.condition==='new'?'Brand New':'Used'}</div></div>
+    </div>
+    <div style="background:var(--bg2);padding:12px;border-radius:8px;margin-bottom:12px">
+      <small style="color:var(--text3)">Description</small>
+      <p style="margin-top:6px;color:var(--text2);font-size:.88rem;line-height:1.6">${ad.description}</p>
+    </div>
+    <div style="background:var(--bg2);padding:12px;border-radius:8px;margin-bottom:14px">
+      <small style="color:var(--text3)">Seller</small>
+      <div style="margin-top:4px"><strong>${ad.sellerName}</strong></div>
+      <div style="color:var(--text2);font-size:.85rem">📞 ${ad.sellerPhone}</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      ${ad.status==='pending'?`<button class="btn btn-green" onclick="approve('${ad.id}');closeView()">✅ Approve</button><button class="btn btn-red" onclick="reject('${ad.id}');closeView()">❌ Reject</button>`:''}
+      <button class="btn btn-ghost" onclick="closeView()">Close</button>
+    </div>`;
+  document.getElementById('viewModal').classList.add('active');
+}
+function closeView() { document.getElementById('viewModal').classList.remove('active'); }
+
+setTab(currentTab);
+</script>
+</body>
+</html>

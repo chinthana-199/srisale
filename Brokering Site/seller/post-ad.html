@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Post New Ad — ශ්‍රී Sale Seller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/dashboard.css"/>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div><span class="logo-s">ශ්‍රී</span><span class="logo-sale">Sale</span></div><div class="sidebar-role">Seller Portal</div></div>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="avatarLetter">S</div>
+    <div class="user-info"><strong id="sellerName">Seller</strong><small id="sellerEmail">—</small></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="index.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item active" href="post-ad.html"><span class="icon">➕</span> Post New Ad</a>
+    <a class="nav-item" href="my-ads.html"><span class="icon">📋</span> My Listings</a>
+    <a class="nav-item" href="inquiries.html"><span class="icon">✉️</span> Inquiries</a>
+    <a class="nav-item" href="profile.html"><span class="icon">🏪</span> My Shop Profile</a>
+    <a class="nav-item" href="../buyer/index.html" target="_blank"><span class="icon">🌐</span> View Marketplace</a>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="DB.clearSession();window.location.href='login.html'">🚪 Logout</button></div>
+</aside>
+
+<div class="main-area">
+  <div class="topbar">
+    <div class="topbar-title"><h2>Post New Ad</h2><p>Fill in the details below to list your item</p></div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="alert alert-info">📋 Your ad will be reviewed by admin before going live. This usually takes a few minutes.</div>
+    <div id="formAlert"></div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>📝 Ad Details</h3></div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <!-- Title -->
+          <div class="form-group form-col-full">
+            <label>Ad Title *</label>
+            <input type="text" id="adTitle" placeholder="e.g. Toyota Axio 2018 - Excellent Condition" maxlength="100"/>
+            <small style="color:var(--text3);font-size:.78rem"><span id="titleCount">0</span>/100 characters</small>
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="adCategory" onchange="loadSubcats()">
+              <option value="">Select Category</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Subcategory</label>
+            <select id="adSubcategory"><option value="">Select Subcategory</option></select>
+          </div>
+
+          <!-- Price -->
+          <div class="form-group">
+            <label>Price (Rs.) *</label>
+            <input type="number" id="adPrice" placeholder="e.g. 500000" min="0"/>
+          </div>
+          <div class="form-group">
+            <label>Price Type</label>
+            <select id="adPriceType">
+              <option value="">Fixed Price</option>
+              <option value="month">Per Month</option>
+              <option value="year">Per Year</option>
+              <option value="negotiate">Negotiable</option>
+            </select>
+          </div>
+
+          <!-- Condition & Location -->
+          <div class="form-group">
+            <label>Condition *</label>
+            <select id="adCondition">
+              <option value="">Select Condition</option>
+              <option value="new">Brand New</option>
+              <option value="used">Used</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <select id="adLocation">
+              <option value="">Select Location</option>
+              <option>Colombo</option><option>Gampaha</option><option>Kandy</option>
+              <option>Galle</option><option>Kurunegala</option><option>Negombo</option>
+              <option>Jaffna</option><option>Matara</option><option>Anuradhapura</option>
+              <option>Piliyandala</option><option>Nugegoda</option><option>Rajagiriya</option>
+              <option>Maharagama</option><option>Kalutara</option><option>Ratnapura</option>
+              <option>Badulla</option><option>Trincomalee</option><option>Batticaloa</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group form-col-full">
+            <label>Description *</label>
+            <textarea id="adDesc" placeholder="Describe your item in detail. Include condition, features, year, brand, model, reason for selling, etc." style="height:160px"></textarea>
+            <small style="color:var(--text3);font-size:.78rem"><span id="descCount">0</span> characters (minimum 50)</small>
+          </div>
+
+          <!-- Contact -->
+          <div class="form-group">
+            <label>Contact Phone *</label>
+            <input type="tel" id="adPhone" placeholder="07X XXX XXXX"/>
+          </div>
+          <div class="form-group">
+            <label>Seller Name (public)</label>
+            <input type="text" id="adSellerName" placeholder="Your name or shop name"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHOTOS -->
+    <div class="panel">
+      <div class="panel-head">
+        <h3>📸 Photos</h3>
+        <small style="color:var(--text2)">Add up to 8 photos. First photo is the main image.</small>
+      </div>
+      <div class="panel-body">
+        <div class="img-upload-grid" id="imgGrid"></div>
+        <div style="margin-top:12px;padding:12px;background:rgba(245,158,11,.06);border-radius:10px;font-size:.83rem;color:var(--text2)">
+          💡 <strong>Tip:</strong> Ads with photos get 5× more views. Use clear, well-lit photos.
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div style="display:flex;gap:12px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="history.back()">Cancel</button>
+      <button class="submit-btn" onclick="submitAd()">🚀 Submit Ad for Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     COMMISSION POLICY MODAL — shown once per seller
+═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="policyOverlay" style="z-index:9999;background:rgba(0,0,0,.85)">
+  <div class="modal" style="max-width:520px;padding:36px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:3rem;margin-bottom:10px">📋</div>
+      <h2 style="font-size:1.3rem;margin-bottom:6px">Seller Commission Policy</h2>
+      <div style="color:var(--text2);font-size:.88rem">Please read and agree before posting your first ad</div>
+    </div>
+
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;font-size:.88rem;line-height:1.8;color:var(--text2)">
+      <div style="font-weight:700;color:var(--text);font-size:1rem;margin-bottom:10px">ශ්‍රී Sale — Seller Fee Schedule</div>
+      <div style="display:flex;gap:10px;margin-bottom:8px"><span>💰</span><span><strong style="color:var(--gold)">5% minimum commission</strong> is applied to each confirmed sale made through the platform.</span></div>
+      <div style="display:flex;gap:10px;margin-bottom:8px"><span>📦</span><span>The commission is calculated on the <strong>final agreed sale price</strong> between buyer and seller.</span></div>
+      <div style="display:flex;gap:10px;margin-bottom:8px"><span>🤝</span><span>Commission is payable within <strong>7 days</strong> of completing the sale.</span></div>
+      <div style="display:flex;gap:10px;margin-bottom:8px"><span>⭐</span><span>Featured listings, premium placements, and advanced analytics are available as <strong>paid add-ons</strong>.</span></div>
+      <div style="display:flex;gap:10px"><span>🔒</span><span>Failure to pay commission may result in <strong>account suspension</strong>.</span></div>
+    </div>
+
+    <div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:14px;margin-bottom:20px">
+      <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:.88rem;color:var(--text)">
+        <input type="checkbox" id="policyCheck" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--green)"/>
+        <span>I have read and agree to the ශ්‍රී Sale <strong>5% minimum commission policy</strong>. I understand that this fee applies to all sales made through the platform.</span>
+      </label>
+    </div>
+
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-ghost" style="flex:1" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+      <button class="submit-btn" style="flex:2;margin-top:0" onclick="acceptPolicy()">✅ I Agree — Continue to Post Ad</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+if (!DB.requireAuth('seller','login.html')) {}
+const session = DB.getSession();
+if (session) {
+  document.getElementById('sellerName').textContent   = session.name;
+  document.getElementById('sellerEmail').textContent  = session.email;
+  document.getElementById('avatarLetter').textContent = session.name.charAt(0).toUpperCase();
+  document.getElementById('adPhone').value            = session.phone || '';
+  document.getElementById('adSellerName').value       = session.shopName || session.name;
+
+  // Show commission policy gate if seller hasn't accepted yet
+  if (!DB.hasAcceptedCommissionPolicy(session.id)) {
+    document.getElementById('policyOverlay').classList.add('active');
+  }
+}
+
+function acceptPolicy() {
+  if (!document.getElementById('policyCheck').checked) {
+    alert('Please tick the checkbox to confirm you have read and agree to the commission policy.');
+    return;
+  }
+  DB.acceptCommissionPolicy(session.id);
+  document.getElementById('policyOverlay').classList.remove('active');
+}
+
+// Populate categories
+const catSel = document.getElementById('adCategory');
+DB.getCategories().forEach(c => { catSel.innerHTML += `<option value="${c.id}">${c.icon} ${c.name}</option>`; });
+
+function loadSubcats() {
+  const cat = DB.getCategoryById(document.getElementById('adCategory').value);
+  const sub = document.getElementById('adSubcategory');
+  sub.innerHTML = '<option value="">Select Subcategory</option>';
+  if (cat) cat.subcategories.forEach(s => { sub.innerHTML += `<option value="${s}">${s}</option>`; });
+}
+
+// Character counters
+document.getElementById('adTitle').addEventListener('input', function() {
+  document.getElementById('titleCount').textContent = this.value.length;
+});
+document.getElementById('adDesc').addEventListener('input', function() {
+  document.getElementById('descCount').textContent = this.value.length;
+});
+
+// Image upload slots
+const images = new Array(8).fill(null);
+function buildImgGrid() {
+  document.getElementById('imgGrid').innerHTML = images.map((_,i) => `
+    <div class="img-slot ${images[i]?'has-img':''}" id="slot${i}" onclick="document.getElementById('file${i}').click()">
+      ${images[i] ? `<img src="${images[i]}" alt="Photo ${i+1}"/>
+        <button class="remove-img" onclick="removeImg(event,${i})">✕</button>
+        ${i===0?'<div style="position:absolute;bottom:4px;left:4px;background:var(--gold);color:#0f172a;font-size:.65rem;padding:2px 6px;border-radius:4px;font-weight:700">MAIN</div>':''}` :
+        `<div style="font-size:1.5rem;margin-bottom:4px">${i===0?'📷':'➕'}</div>
+         <div style="font-size:.72rem;color:var(--text3)">${i===0?'Main Photo':'Photo '+(i+1)}</div>`}
+      <input type="file" id="file${i}" accept="image/*" onchange="handleImg(event,${i})"/>
+    </div>`).join('');
+}
+
+function handleImg(e, i) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { images[i] = ev.target.result; buildImgGrid(); };
+  reader.readAsDataURL(file);
+}
+
+function removeImg(e, i) {
+  e.stopPropagation();
+  images[i] = null;
+  buildImgGrid();
+}
+
+buildImgGrid();
+
+function showAlert(msg, type='error') {
+  const box = document.getElementById('formAlert');
+  box.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  if (type==='error') setTimeout(()=>{ box.innerHTML=''; }, 4000);
+}
+
+function submitAd() {
+  const title    = document.getElementById('adTitle').value.trim();
+  const cat      = document.getElementById('adCategory').value;
+  const sub      = document.getElementById('adSubcategory').value;
+  const price    = document.getElementById('adPrice').value;
+  const priceType= document.getElementById('adPriceType').value;
+  const condition= document.getElementById('adCondition').value;
+  const location = document.getElementById('adLocation').value;
+  const desc     = document.getElementById('adDesc').value.trim();
+  const phone    = document.getElementById('adPhone').value.trim();
+  const sName    = document.getElementById('adSellerName').value.trim();
+
+  if (!title)     { showAlert('Please enter an ad title.'); return; }
+  if (!cat)       { showAlert('Please select a category.'); return; }
+  if (!price && priceType !== 'negotiate') { showAlert('Please enter a price.'); return; }
+  if (!condition) { showAlert('Please select condition.'); return; }
+  if (!location)  { showAlert('Please select your location.'); return; }
+  if (!desc || desc.length < 30) { showAlert('Please write a description (at least 30 characters).'); return; }
+  if (!phone)     { showAlert('Please enter a contact phone number.'); return; }
+
+  const ad = DB.addAd({
+    title, category: cat, subcategory: sub,
+    price: priceType === 'negotiate' ? 0 : parseInt(price),
+    priceType: priceType || null,
+    condition, location, description: desc,
+    sellerPhone: phone, sellerName: sName || session.name,
+    sellerId: session.id,
+    images: images.filter(Boolean)
+  });
+
+  showAlert('✅ Ad submitted successfully! It will appear after admin approval.', 'success');
+  setTimeout(()=>{ window.location.href='my-ads.html'; }, 2000);
+}
+</script>
+</body>
+</html>

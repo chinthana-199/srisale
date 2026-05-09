@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Manage Categories — Admin | ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/dashboard.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div><span class="logo-s">ශ්‍රී</span><span class="logo-sale">Sale</span></div><div class="sidebar-role">Admin Control Panel</div></div>
+  <div class="sidebar-user"><div class="user-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626)">A</div><div class="user-info"><strong>Admin</strong><small>admin@srisale.lk</small></div></div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="index.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item" href="listings.html"><span class="icon">📋</span> All Listings</a>
+    <a class="nav-item" href="sellers.html"><span class="icon">🏪</span> Sellers</a>
+    <a class="nav-item" href="buyers.html"><span class="icon">👤</span> Buyers</a>
+    <a class="nav-item active" href="categories.html"><span class="icon">🗂</span> Categories</a>
+    <a class="nav-item" href="../buyer/index.html" target="_blank"><span class="icon">🌐</span> View Live Site</a>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="DB.clearSession();window.location.href='login.html'">🚪 Logout</button></div>
+</aside>
+
+<div class="main-area">
+  <div class="topbar">
+    <div class="topbar-title"><h2>Manage Categories</h2><p>Add, edit or remove marketplace categories</p></div>
+    <div class="topbar-right">
+      <button class="topbar-btn btn-gold" onclick="openAdd()" style="background:var(--gold);color:#0f172a;border:none;font-weight:700">➕ Add Category</button>
+      <button class="topbar-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div id="alertBox"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <!-- Category List -->
+      <div class="panel">
+        <div class="panel-head"><h3>All Categories <span id="catCount" style="color:var(--text3);font-weight:400"></span></h3></div>
+        <div class="panel-body" id="catList" style="padding:0"></div>
+      </div>
+      <!-- Add/Edit Form -->
+      <div class="panel" id="formPanel">
+        <div class="panel-head"><h3 id="formTitle">➕ Add New Category</h3></div>
+        <div class="panel-body">
+          <input type="hidden" id="editCatId"/>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Category Name *</label>
+            <input type="text" id="catName" placeholder="e.g. Electronics"/>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Icon (Emoji) *</label>
+            <input type="text" id="catIcon" placeholder="e.g. 💻" maxlength="4"/>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Color (Hex) *</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="color" id="catColor" value="#3b82f6" style="width:50px;height:40px;background:none;border:1px solid var(--border);border-radius:8px;cursor:pointer"/>
+              <input type="text" id="catColorHex" value="#3b82f6" placeholder="#3b82f6" style="flex:1"/>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label>Subcategories (comma separated)</label>
+            <textarea id="catSubs" placeholder="Sub 1, Sub 2, Sub 3, Sub 4" style="height:80px"></textarea>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="submit-btn" onclick="saveCategory()">💾 Save Category</button>
+            <button class="btn btn-ghost" onclick="resetForm()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+if (!DB.requireAuth('admin','login.html')) {}
+
+// Sync color inputs
+document.getElementById('catColor').addEventListener('input', function(){
+  document.getElementById('catColorHex').value = this.value;
+});
+document.getElementById('catColorHex').addEventListener('input', function(){
+  if (/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('catColor').value = this.value;
+});
+
+function showAlert(msg, type='success') {
+  const box = document.getElementById('alertBox');
+  box.innerHTML = `<div class="alert alert-${type}" style="margin-bottom:16px">${msg}</div>`;
+  setTimeout(()=>{ box.innerHTML=''; }, 3000);
+}
+
+function renderCats() {
+  const cats = DB.getCategories();
+  const ads  = DB.getActiveAds();
+  document.getElementById('catCount').textContent = `(${cats.length})`;
+  document.getElementById('catList').innerHTML = cats.map((c,i)=>{
+    const count = ads.filter(a=>a.category===c.id).length;
+    return `
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background=''">
+      <div style="width:40px;height:40px;border-radius:10px;background:${c.color}20;border:1px solid ${c.color}40;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">${c.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600">${c.name}</div>
+        <div style="font-size:.75rem;color:var(--text3)">${count} ads • ${c.subcategories?.length||0} subcategories</div>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-ghost btn-sm" onclick="editCat('${c.id}')">✏️</button>
+        <button class="btn btn-red btn-sm" onclick="deleteCat('${c.id}','${c.name}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAdd() {
+  resetForm();
+  document.getElementById('formTitle').textContent = '➕ Add New Category';
+  document.getElementById('formPanel').scrollIntoView({behavior:'smooth'});
+}
+
+function editCat(id) {
+  const c = DB.getCategoryById(id);
+  if (!c) return;
+  document.getElementById('editCatId').value  = id;
+  document.getElementById('catName').value    = c.name;
+  document.getElementById('catIcon').value    = c.icon;
+  document.getElementById('catColor').value   = c.color;
+  document.getElementById('catColorHex').value= c.color;
+  document.getElementById('catSubs').value    = (c.subcategories||[]).join(', ');
+  document.getElementById('formTitle').textContent = '✏️ Edit Category';
+  document.getElementById('formPanel').scrollIntoView({behavior:'smooth'});
+}
+
+function resetForm() {
+  document.getElementById('editCatId').value  = '';
+  document.getElementById('catName').value    = '';
+  document.getElementById('catIcon').value    = '';
+  document.getElementById('catColor').value   = '#3b82f6';
+  document.getElementById('catColorHex').value= '#3b82f6';
+  document.getElementById('catSubs').value    = '';
+  document.getElementById('formTitle').textContent = '➕ Add New Category';
+}
+
+function saveCategory() {
+  const name  = document.getElementById('catName').value.trim();
+  const icon  = document.getElementById('catIcon').value.trim();
+  const color = document.getElementById('catColorHex').value.trim() || document.getElementById('catColor').value;
+  const subs  = document.getElementById('catSubs').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const editId= document.getElementById('editCatId').value;
+
+  if (!name||!icon) { showAlert('Please enter a category name and icon.','error'); return; }
+
+  const cats = DB.getCategories();
+  if (editId) {
+    const i = cats.findIndex(c=>c.id===editId);
+    if (i>=0) { cats[i]={...cats[i], name, icon, color, subcategories:subs}; }
+    DB.setCategories(cats);
+    showAlert(`✅ Category "${name}" updated!`);
+  } else {
+    const id = name.toLowerCase().replace(/[^a-z0-9]/g,'-');
+    if (cats.find(c=>c.id===id)) { showAlert('A category with this name already exists.','error'); return; }
+    cats.push({ id, name, icon, color, subcategories:subs });
+    DB.setCategories(cats);
+    showAlert(`✅ Category "${name}" added!`);
+  }
+  resetForm(); renderCats();
+}
+
+function deleteCat(id, name) {
+  const ads = DB.getActiveAds().filter(a=>a.category===id).length;
+  if (ads > 0 && !confirm(`This category has ${ads} active ads. Delete anyway?`)) return;
+  if (!confirm(`Delete category "${name}"? This cannot be undone.`)) return;
+  DB.setCategories(DB.getCategories().filter(c=>c.id!==id));
+  showAlert(`✅ Category "${name}" deleted.`);
+  renderCats();
+}
+
+renderCats();
+</script>
+</body>
+</html>

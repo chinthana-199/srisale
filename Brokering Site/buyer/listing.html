@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ad Details — ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="buyer.css"/>
+<style>
+.listing-layout{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+.gallery{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.main-img{height:420px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg2)}
+.main-img img{width:100%;height:100%;object-fit:contain}
+.thumb-row{display:flex;gap:8px;padding:12px;overflow-x:auto}
+.thumb{width:80px;height:60px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:border-color .2s}
+.thumb:hover,.thumb.active{border-color:var(--gold)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.listing-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+.listing-detail h1{font-size:1.5rem;font-weight:800;margin-bottom:12px;line-height:1.3}
+.listing-price{font-size:2rem;font-weight:900;color:var(--gold);margin-bottom:16px}
+.listing-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.meta-tag{background:var(--bg2);border:1px solid var(--border);padding:6px 14px;border-radius:8px;font-size:0.85rem;color:var(--text2)}
+.meta-tag strong{color:var(--text)}
+.listing-desc{color:var(--text2);line-height:1.8;margin-bottom:20px;white-space:pre-wrap}
+.detail-table{width:100%;border-collapse:collapse;margin-bottom:20px}
+.detail-table tr{border-bottom:1px solid var(--border)}
+.detail-table td{padding:10px 0;font-size:0.9rem}
+.detail-table td:first-child{color:var(--text2);width:40%}
+.detail-table td:last-child{font-weight:600}
+/* Sidebar */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px;position:sticky;top:88px}
+.seller-info h3{font-size:1rem;font-weight:700;margin-bottom:4px}
+.seller-badge{display:inline-block;background:rgba(16,185,129,.15);border:1px solid var(--green);color:var(--green);font-size:0.72rem;font-weight:700;padding:2px 10px;border-radius:50px;margin-bottom:14px}
+.action-btns{display:flex;flex-direction:column;gap:10px}
+.btn-whatsapp{background:#25d366;color:#fff;font-weight:700;padding:14px;border-radius:12px;text-align:center;display:block;font-size:1rem;text-decoration:none;transition:opacity .2s}
+.btn-whatsapp:hover{opacity:.88}
+.btn-call{background:var(--blue);color:#fff;font-weight:700;padding:14px;border-radius:12px;text-align:center;display:block;font-size:1rem;text-decoration:none}
+.btn-inquiry{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-weight:600;padding:12px;border-radius:12px;text-align:center;cursor:pointer;width:100%;font-family:inherit;font-size:.9rem;transition:border-color .2s}
+.btn-inquiry:hover{border-color:var(--gold)}
+.btn-wish-big{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-weight:600;padding:10px;border-radius:12px;width:100%;font-family:inherit;font-size:.9rem;cursor:pointer}
+.share-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.share-btn{flex:1;background:var(--bg2);border:1px solid var(--border);color:var(--text2);padding:8px;border-radius:8px;font-size:.8rem;cursor:pointer;text-align:center}
+.views-row{display:flex;align-items:center;gap:6px;color:var(--text3);font-size:.82rem;margin-top:12px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:20px}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:0.85rem;margin-bottom:24px;flex-wrap:wrap}
+.breadcrumb a{color:var(--gold)}
+.breadcrumb span{color:var(--text3)}
+/* Inquiry form */
+.inquiry-form{display:none;margin-top:12px;background:var(--bg2);border-radius:12px;padding:16px}
+.inquiry-form.open{display:block}
+.inq-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:inherit;font-size:.88rem;outline:none;margin-bottom:8px}
+.inq-input:focus{border-color:var(--gold)}
+textarea.inq-input{height:90px;resize:vertical}
+.send-btn{background:var(--gold);color:#0f172a;font-weight:700;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-family:inherit;width:100%}
+@media(max-width:900px){.listing-layout{grid-template-columns:1fr}.sidebar-card{position:static}.main-img{height:280px}}
+</style>
+</head>
+<body>
+<header class="header" id="mainHeader">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-sinhala">ශ්‍රී</span><span class="logo-sale">Sale</span></a>
+    <div class="search-bar" style="max-width:500px">
+      <div class="search-icon">🔍</div>
+      <input type="text" id="globalSearch" placeholder="Search ads…"/>
+      <button class="search-btn" onclick="window.location.href='browse.html?q='+document.getElementById('globalSearch').value">Search</button>
+    </div>
+    <nav class="header-nav">
+      <a href="wishlist.html" class="nav-link">❤️ Wishlist</a>
+      <a href="login.html" class="nav-link" id="authLink">Login</a>
+      <a href="../seller/post-ad.html" class="btn-post">+ Post FREE Ad</a>
+    </nav>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a><a href="browse.html">Browse Ads</a>
+  <a href="login.html">Login</a>
+</div>
+
+<div class="section" style="padding-top:28px">
+  <div class="container">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="listing-layout" id="listingLayout">
+      <div id="listingContent"><p style="color:var(--text2)">Loading ad…</p></div>
+      <div id="listingSidebar"></div>
+    </div>
+    <div class="section-head" style="margin-top:48px"><h2>Similar Ads</h2><a href="browse.html" class="see-all">Browse all →</a></div>
+    <div class="related-grid" id="relatedGrid"></div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-bottom">
+  <p>© 2026 <strong>ශ්‍රී Sale</strong> 🇱🇰</p>
+  <a href="browse.html" style="color:var(--gold)">← Back to Browse</a>
+</div></div></footer>
+
+<script src="../shared/db.js"></script>
+<script>
+const adId = new URLSearchParams(location.search).get('id');
+const session = DB.getSession();
+if (session) { document.getElementById('authLink').textContent='👤 '+session.name.split(' ')[0]; }
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));
+window.addEventListener('scroll',()=>document.getElementById('mainHeader').classList.toggle('scrolled',scrollY>50));
+
+function render() {
+  if (!adId) { document.getElementById('listingContent').innerHTML='<h2>Ad not found</h2>'; return; }
+  const ad = DB.getAdById(adId);
+  if (!ad || ad.status !== 'active') { document.getElementById('listingContent').innerHTML='<h2 style="color:var(--text2)">This ad is no longer available.</h2><a href="browse.html" class="btn-outline">Browse Other Ads</a>'; return; }
+  DB.incrementViews(adId);
+
+  // Breadcrumb
+  const cat = DB.getCategoryById(ad.category);
+  document.getElementById('breadcrumb').innerHTML =
+    `<a href="index.html">Home</a><span>›</span><a href="browse.html?cat=${ad.category}">${cat?.name||ad.category}</a><span>›</span><a href="browse.html?cat=${ad.category}&subcategory=${encodeURIComponent(ad.subcategory||'')}">${ad.subcategory||''}</a><span>›</span><span>${ad.title.substring(0,40)}…</span>`;
+
+  // Images
+  const imgs = ad.images?.length ? ad.images
+    : [`https://ui-avatars.com/api/?name=${encodeURIComponent(ad.title.substr(0,2))}&background=1e293b&color=f59e0b&size=600&bold=true`];
+
+  const galleryHtml = `
+  <div class="gallery">
+    <div class="main-img" id="mainImg"><img src="${imgs[0]}" alt="${ad.title}" id="mainImgEl"/></div>
+    ${imgs.length>1?`<div class="thumb-row">${imgs.map((img,i)=>`<div class="thumb ${i===0?'active':''}" onclick="switchImg(${i},'${img}')"><img src="${img}" alt=""/></div>`).join('')}</div>`:''}
+  </div>`;
+
+  const detailHtml = `
+  <div class="listing-detail">
+    <h1>${ad.title}</h1>
+    <div class="listing-price">${DB.formatPrice(ad.price, ad.priceType)}</div>
+    <div class="listing-meta">
+      <div class="meta-tag">📍 <strong>${ad.location}</strong></div>
+      <div class="meta-tag">📦 <strong>${ad.condition==='new'?'Brand New':'Used'}</strong></div>
+      <div class="meta-tag">${cat?.icon||'📌'} <strong>${cat?.name||ad.category}</strong></div>
+      ${ad.isFeatured?'<div class="meta-tag">⭐ <strong>Featured</strong></div>':''}
+    </div>
+    <div class="listing-desc">${ad.description}</div>
+    <table class="detail-table">
+      <tr><td>Category</td><td>${cat?.name||ad.category}</td></tr>
+      <tr><td>Subcategory</td><td>${ad.subcategory||'—'}</td></tr>
+      <tr><td>Condition</td><td>${ad.condition==='new'?'Brand New':'Used'}</td></tr>
+      <tr><td>Location</td><td>${ad.location}</td></tr>
+      <tr><td>Posted</td><td>${DB.timeAgo(ad.createdAt)}</td></tr>
+      <tr><td>Ad ID</td><td>${ad.id}</td></tr>
+    </table>
+    <div class="views-row">👁 <strong>${(ad.views||0)+1}</strong> people viewed this ad</div>
+  </div>`;
+
+  document.getElementById('listingContent').innerHTML = galleryHtml + detailHtml;
+
+  // WhatsApp link
+  const waPhone = `94${(ad.sellerPhone||'').replace(/^0/,'')}`;
+  const waMsg   = encodeURIComponent(`Hi, I saw your ad "${ad.title}" on ශ්‍රී Sale. Is it still available?`);
+  const isWished = session ? DB.getWishlist(session.id).includes(ad.id) : false;
+
+  document.getElementById('listingSidebar').innerHTML = `
+  <div class="sidebar-card">
+    <div class="seller-info">
+      <div class="seller-badge">✓ Verified Seller</div>
+      <h3>${ad.sellerName||'Seller'}</h3>
+      <div style="color:var(--text2);font-size:.85rem;margin-bottom:16px">📞 ${ad.sellerPhone}</div>
+    </div>
+    <div class="action-btns">
+      <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" class="btn-whatsapp">💬 WhatsApp Seller</a>
+      <a href="tel:${ad.sellerPhone}" class="btn-call">📞 Call Seller</a>
+      <button class="btn-inquiry" onclick="toggleInquiry()">✉️ Send Inquiry</button>
+      <div class="inquiry-form" id="inquiryForm">
+        <input class="inq-input" id="inqName" placeholder="Your Name" value="${session?.name||''}"/>
+        <input class="inq-input" id="inqPhone" placeholder="Your Phone" value="${session?.phone||''}"/>
+        <textarea class="inq-input" id="inqMsg" placeholder="I'm interested in this ad. Is it still available?">I'm interested in this ad. Is it still available?</textarea>
+        <button class="send-btn" onclick="sendInquiry('${ad.id}','${ad.sellerId}')">Send Message</button>
+      </div>
+      <button class="btn-wish-big" onclick="wishThis(this)" id="wishBtn">${isWished?'❤️ Saved':'🤍 Save to Wishlist'}</button>
+    </div>
+    <div class="share-btns">
+      <button class="share-btn" onclick="navigator.clipboard.writeText(location.href);alert('Link copied!')">🔗 Copy Link</button>
+      <a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}" target="_blank">📘 Share</a>
+    </div>
+    <div class="views-row" style="margin-top:12px">👁 ${(ad.views||0)+1} views • ${DB.timeAgo(ad.createdAt)}</div>
+  </div>
+  <div class="sidebar-card" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3)">
+    <h4 style="margin-bottom:10px">🔒 Safety Tips</h4>
+    <ul style="color:var(--text2);font-size:.83rem;line-height:2;padding-left:16px">
+      <li>Meet in a safe, public place</li>
+      <li>Never pay in advance</li>
+      <li>Inspect before buying</li>
+      <li>Verify seller identity</li>
+    </ul>
+  </div>`;
+
+  // Related
+  const related = DB.searchAds('', {category: ad.category}).filter(a => a.id !== ad.id).slice(0,4);
+  document.getElementById('relatedGrid').innerHTML = related.map(a => {
+    const img = a.images?.length ? a.images[0] : `https://ui-avatars.com/api/?name=${encodeURIComponent(a.title.substr(0,2))}&background=1e293b&color=f59e0b&size=300&bold=true`;
+    return `<div class="ad-card" onclick="window.location.href='listing.html?id=${a.id}'" style="cursor:pointer">
+      <div class="ad-img-wrap"><img src="${img}" alt="${a.title}"/></div>
+      <div class="ad-body">
+        <h3 class="ad-title">${a.title}</h3>
+        <div class="ad-price">${DB.formatPrice(a.price,a.priceType)}</div>
+        <div class="ad-meta"><span>📍 ${a.location}</span><span>${DB.timeAgo(a.createdAt)}</span></div>
+      </div>
+    </div>`;
+  }).join('') || '<p style="color:var(--text2)">No similar ads found.</p>';
+}
+
+function switchImg(i, src) {
+  document.getElementById('mainImgEl').src = src;
+  document.querySelectorAll('.thumb').forEach((t,ti) => t.classList.toggle('active', ti===i));
+}
+
+function toggleInquiry() {
+  document.getElementById('inquiryForm').classList.toggle('open');
+}
+
+function sendInquiry(adId, sellerId) {
+  const name  = document.getElementById('inqName').value.trim();
+  const phone = document.getElementById('inqPhone').value.trim();
+  const msg   = document.getElementById('inqMsg').value.trim();
+  if (!name || !msg) { alert('Please fill in your name and message.'); return; }
+  DB.addMessage({ adId, sellerId, buyerName:name, buyerPhone:phone, message:msg });
+  document.getElementById('inquiryForm').innerHTML = '<p style="color:var(--green);text-align:center;padding:12px">✅ Message sent to seller!</p>';
+}
+
+function wishThis(btn) {
+  if (!session) { window.location.href='login.html'; return; }
+  const wl = DB.toggleWishlist(session.id, adId);
+  btn.textContent = wl.includes(adId) ? '❤️ Saved' : '🤍 Save to Wishlist';
+}
+
+document.title = (() => {
+  const ad = DB.getAdById(adId);
+  return ad ? `${ad.title} — ශ්‍රී Sale` : 'Ad Details — ශ්‍රී Sale';
+})();
+
+render();
+</script>
+</body>
+</html>

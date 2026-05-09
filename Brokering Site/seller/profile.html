@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>My Shop Profile — ශ්‍රී Sale Seller</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/dashboard.css" />
+</head>
+
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div><span class="logo-s">ශ්‍රී</span><span class="logo-sale">Sale</span></div>
+      <div class="sidebar-role">Seller Portal</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="avatarLetter">S</div>
+      <div class="user-info"><strong id="sellerName">Seller</strong><small id="sellerEmail">—</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="index.html"><span class="icon">📊</span> Dashboard</a>
+      <a class="nav-item" href="post-ad.html"><span class="icon">➕</span> Post New Ad</a>
+      <a class="nav-item" href="my-ads.html"><span class="icon">📋</span> My Listings</a>
+      <a class="nav-item" href="inquiries.html"><span class="icon">✉️</span> Inquiries</a>
+      <a class="nav-item active" href="profile.html"><span class="icon">🏪</span> My Shop Profile</a>
+      <a class="nav-item" href="../buyer/index.html" target="_blank"><span class="icon">🌐</span> View Marketplace</a>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn"
+        onclick="DB.clearSession();window.location.href='login.html'">🚪 Logout</button></div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-title">
+        <h2>My Shop Profile</h2>
+        <p>Update your public seller profile</p>
+      </div>
+      <div class="topbar-right"><button class="topbar-btn"
+          onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button></div>
+    </div>
+
+    <div class="main-content">
+      <div id="alertBox"></div>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+        <!-- Edit Form -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>✏️ Edit Profile</h3>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Full Name *</label><input type="text" id="pName" /></div>
+              <div class="form-group"><label>Shop / Business Name</label><input type="text" id="pShop"
+                  placeholder="Your Shop Name" /></div>
+              <div class="form-group form-col-full"><label>Business Description</label>
+                <textarea id="pDesc"
+                  placeholder="Tell buyers about your business, what you sell, and why they should choose you…"
+                  style="height:100px"></textarea>
+              </div>
+              <div class="form-group"><label>Phone Number *</label><input type="tel" id="pPhone" /></div>
+              <div class="form-group"><label>WhatsApp Number</label><input type="tel" id="pWA" placeholder="Optional" />
+              </div>
+              <div class="form-group"><label>Location</label>
+                <select id="pLocation">
+                  <option>Colombo</option>
+                  <option>Gampaha</option>
+                  <option>Kandy</option>
+                  <option>Galle</option>
+                  <option>Kurunegala</option>
+                  <option>Negombo</option>
+                  <option>Jaffna</option>
+                  <option>Matara</option>
+                  <option>Anuradhapura</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Business Category</label>
+                <select id="pCat">
+                  <option>Vehicles</option>
+                  <option>Property</option>
+                  <option>Electronics</option>
+                  <option>Mobiles</option>
+                  <option>Services</option>
+                  <option>Animals & Pets</option>
+                  <option>Fashion & Beauty</option>
+                  <option>Business & Industry</option>
+                  <option>Education</option>
+                  <option>Agriculture</option>
+                  <option>General</option>
+                </select>
+              </div>
+              <div class="form-group form-col-full">
+                <label>New Password <small style="color:var(--text3)">(leave blank to keep current)</small></label>
+                <input type="password" id="pPass" placeholder="Enter new password" />
+              </div>
+            </div>
+            <div style="margin-top:16px">
+              <button class="submit-btn" onclick="saveProfile()">💾 Save Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Preview -->
+        <div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>👁 Profile Preview</h3>
+            </div>
+            <div class="panel-body">
+              <div
+                style="text-align:center;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:16px">
+                <div id="previewAvatar"
+                  style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#f97316);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#0f172a;margin:0 auto 12px">
+                </div>
+                <h3 id="previewName" style="margin-bottom:4px">—</h3>
+                <div id="previewShop" style="color:var(--text2);font-size:.88rem"></div>
+                <div id="previewBadge" style="margin-top:8px"></div>
+              </div>
+              <div id="previewInfo"
+                style="display:flex;flex-direction:column;gap:8px;font-size:.85rem;color:var(--text2)"></div>
+              <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+                <div style="font-size:.8rem;color:var(--text3);margin-bottom:8px">Your Active Ads:</div>
+                <div id="previewAds"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.25)">
+            <div class="panel-body">
+              <h4 style="margin-bottom:10px">⭐ Get Verified Seller Badge</h4>
+              <p style="font-size:.83rem;color:var(--text2);line-height:1.6">A verified badge builds buyer trust and
+                increases your sales. Contact admin to request verification after posting 5+ quality ads.</p>
+              <div id="verifiedStatus" style="margin-top:12px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/db.js"></script>
+  <script>
+    if (!DB.requireAuth('seller', 'login.html')) { }
+    const session = DB.getSession();
+
+    function loadProfile() {
+      if (!session) return;
+      const u = DB.getUserById(session.id) || session;
+      document.getElementById('sellerName').textContent = u.name;
+      document.getElementById('sellerEmail').textContent = u.email;
+      document.getElementById('avatarLetter').textContent = u.name.charAt(0).toUpperCase();
+      document.getElementById('pName').value = u.name;
+      document.getElementById('pShop').value = u.shopName || '';
+      document.getElementById('pDesc').value = u.shopDesc || '';
+      document.getElementById('pPhone').value = u.phone || '';
+      document.getElementById('pWA').value = u.whatsapp || '';
+      document.getElementById('pLocation').value = u.location || 'Colombo';
+      document.getElementById('pCat').value = u.businessCategory || 'General';
+      updatePreview(u);
+    }
+
+    function updatePreview(u) {
+      const name = u.name || '';
+      const shop = u.shopName || '';
+      document.getElementById('previewAvatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('previewName').textContent = name;
+      document.getElementById('previewShop').textContent = shop;
+      document.getElementById('previewBadge').innerHTML = u.isVerified
+        ? '<span style="background:rgba(16,185,129,.15);border:1px solid var(--green);color:var(--green);padding:3px 10px;border-radius:50px;font-size:.75rem;font-weight:700">✓ Verified Seller</span>'
+        : '<span style="color:var(--text3);font-size:.78rem">Unverified</span>';
+      document.getElementById('previewInfo').innerHTML = [
+        u.phone ? `<div>📞 ${u.phone}</div>` : '',
+        u.whatsapp ? `<div>💬 WhatsApp: ${u.whatsapp}</div>` : '',
+        u.location ? `<div>📍 ${u.location}</div>` : '',
+        u.businessCategory ? `<div>🏷️ ${u.businessCategory}</div>` : '',
+      ].join('');
+      document.getElementById('verifiedStatus').innerHTML = u.isVerified
+        ? '<div style="background:rgba(16,185,129,.1);border:1px solid var(--green);color:var(--green);padding:8px 12px;border-radius:8px;font-size:.82rem">✅ Your account is already verified!</div>'
+        : '<div style="color:var(--text2);font-size:.82rem">Not yet verified. Build your reputation by posting quality ads.</div>';
+
+      const myAds = DB.getAdsBySeller(session.id).filter(a => a.status === 'active').slice(0, 3);
+      document.getElementById('previewAds').innerHTML = myAds.length
+        ? myAds.map(a => `<div style="font-size:.8rem;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border)">📌 ${a.title.substr(0, 35)}… — ${DB.formatPrice(a.price, a.priceType)}</div>`).join('')
+        : '<div style="font-size:.82rem;color:var(--text3)">No active ads yet.</div>';
+    }
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alertBox');
+      box.innerHTML = `<div class="alert alert-${type}" style="margin-bottom:16px">${msg}</div>`;
+      setTimeout(() => { box.innerHTML = ''; }, 3000);
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('pName').value.trim();
+      const shop = document.getElementById('pShop').value.trim();
+      const desc = document.getElementById('pDesc').value.trim();
+      const phone = document.getElementById('pPhone').value.trim();
+      const wa = document.getElementById('pWA').value.trim();
+      const loc = document.getElementById('pLocation').value;
+      const cat = document.getElementById('pCat').value;
+      const pass = document.getElementById('pPass').value;
+
+      if (!name || !phone) { showAlert('Name and phone are required.', 'error'); return; }
+
+      const updates = { name, shopName: shop, shopDesc: desc, phone, whatsapp: wa, location: loc, businessCategory: cat };
+      if (pass && pass.length >= 6) updates.password = pass;
+      else if (pass && pass.length < 6) { showAlert('Password must be at least 6 characters.', 'error'); return; }
+
+      const updated = DB.updateUser(session.id, updates);
+      if (updated) {
+        DB.setSession({ ...DB.getSession(), ...updates });
+        showAlert('✅ Profile updated successfully!');
+        document.getElementById('sellerName').textContent = name;
+        document.getElementById('avatarLetter').textContent = name.charAt(0).toUpperCase();
+        updatePreview(updated);
+      }
+    }
+
+    loadProfile();
+    // Live preview on input
+    ['pName', 'pShop', 'pPhone', 'pWA', 'pLocation', 'pCat'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => {
+        updatePreview({
+          name: document.getElementById('pName').value,
+          shopName: document.getElementById('pShop').value,
+          phone: document.getElementById('pPhone').value,
+          whatsapp: document.getElementById('pWA').value,
+          location: document.getElementById('pLocation').value,
+          businessCategory: document.getElementById('pCat').value,
+          isVerified: DB.getUserById(session.id)?.isVerified
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

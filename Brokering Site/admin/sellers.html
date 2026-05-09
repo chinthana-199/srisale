@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Manage Sellers — Admin | ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/dashboard.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div><span class="logo-s">ශ්‍රී</span><span class="logo-sale">Sale</span></div><div class="sidebar-role">Admin Control Panel</div></div>
+  <div class="sidebar-user"><div class="user-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626)">A</div><div class="user-info"><strong>Admin</strong><small>admin@srisale.lk</small></div></div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="index.html"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item" href="listings.html"><span class="icon">📋</span> All Listings</a>
+    <a class="nav-item active" href="sellers.html"><span class="icon">🏪</span> Sellers</a>
+    <a class="nav-item" href="buyers.html"><span class="icon">👤</span> Buyers</a>
+    <a class="nav-item" href="categories.html"><span class="icon">🗂</span> Categories</a>
+    <a class="nav-item" href="../buyer/index.html" target="_blank"><span class="icon">🌐</span> View Live Site</a>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="DB.clearSession();window.location.href='login.html'">🚪 Logout</button></div>
+</aside>
+
+<div class="main-area">
+  <div class="topbar">
+    <div class="topbar-title"><h2>Manage Sellers</h2><p>Verify, suspend, or manage seller accounts</p></div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+      <div class="stat-card" style="--c:var(--blue)"><div class="stat-val" id="totalSellers">0</div><div class="stat-label">Total Sellers</div><div class="stat-icon">🏪</div></div>
+      <div class="stat-card" style="--c:var(--green)"><div class="stat-val" id="verifiedSellers">0</div><div class="stat-label">Verified Sellers</div><div class="stat-icon">✅</div></div>
+      <div class="stat-card" style="--c:var(--red)"><div class="stat-val" id="suspendedSellers">0</div><div class="stat-label">Suspended</div><div class="stat-icon">🚫</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>All Sellers <span id="sellerCount" style="color:var(--text3);font-weight:400"></span></h3>
+        <input class="search-input" id="sellerSearch" placeholder="Search sellers…" oninput="renderSellers()" style="max-width:220px"/>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Seller</th><th>Shop Name</th><th>Phone</th><th>Category</th>
+              <th>Total Ads</th><th>Active Ads</th><th>Status</th><th>Verified</th><th>Joined</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sellersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Seller detail modal -->
+<div class="modal-overlay" id="sellerModal">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-close" onclick="document.getElementById('sellerModal').classList.remove('active')">✕</button>
+    <div id="sellerDetail"></div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+if (!DB.requireAuth('admin','login.html')) {}
+
+function renderStats() {
+  const sellers = DB.getUsers().filter(u=>u.role==='seller');
+  document.getElementById('totalSellers').textContent     = sellers.length;
+  document.getElementById('verifiedSellers').textContent  = sellers.filter(s=>s.isVerified).length;
+  document.getElementById('suspendedSellers').textContent = sellers.filter(s=>!s.isActive).length;
+}
+
+function renderSellers() {
+  const q = (document.getElementById('sellerSearch').value||'').toLowerCase();
+  let sellers = DB.getUsers().filter(u=>u.role==='seller');
+  if (q) sellers = sellers.filter(s=>
+    s.name.toLowerCase().includes(q)||
+    (s.shopName||'').toLowerCase().includes(q)||
+    s.email.toLowerCase().includes(q)
+  );
+  sellers.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  document.getElementById('sellerCount').textContent = `(${sellers.length})`;
+
+  if (!sellers.length) {
+    document.getElementById('sellersBody').innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🏪</div><h3>No sellers yet</h3></div></td></tr>`;
+    return;
+  }
+
+  const allAds = DB.getAds();
+  document.getElementById('sellersBody').innerHTML = sellers.map(s=>{
+    const myAds    = allAds.filter(a=>a.sellerId===s.id);
+    const activeAds= myAds.filter(a=>a.status==='active').length;
+    return `<tr>
+      <td>
+        <div style="font-weight:600">${s.name}</div>
+        <div style="font-size:.75rem;color:var(--text3)">${s.email}</div>
+      </td>
+      <td style="font-size:.85rem">${s.shopName||'—'}</td>
+      <td style="font-size:.82rem">📞 ${s.phone}</td>
+      <td style="font-size:.8rem;color:var(--text2)">${s.businessCategory||'General'}</td>
+      <td style="font-weight:600">${myAds.length}</td>
+      <td style="color:var(--green);font-weight:600">${activeAds}</td>
+      <td><span class="badge ${s.isActive?'badge-active':'badge-rejected'}">${s.isActive?'Active':'Suspended'}</span></td>
+      <td>
+        <span class="badge ${s.isVerified?'badge-active':'badge-pending'}">${s.isVerified?'✓ Verified':'Unverified'}</span>
+      </td>
+      <td style="font-size:.78rem;color:var(--text2)">${DB.timeAgo(s.createdAt)}</td>
+      <td>
+        <div class="action-group">
+          <button class="btn btn-${s.isVerified?'ghost':'green'} btn-sm" onclick="toggleVerify('${s.id}')" title="${s.isVerified?'Remove Verified':'Verify Seller'}">
+            ${s.isVerified?'✓':'Verify'}
+          </button>
+          <button class="btn btn-${s.isActive?'red':'green'} btn-sm" onclick="toggleSuspend('${s.id}')" title="${s.isActive?'Suspend':'Activate'}">
+            ${s.isActive?'🚫':'▶️'}
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="viewSeller('${s.id}')">👁</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleVerify(id) {
+  const u = DB.getUserById(id);
+  if (u) DB.updateUser(id,{isVerified:!u.isVerified});
+  renderStats(); renderSellers();
+}
+function toggleSuspend(id) {
+  const u = DB.getUserById(id);
+  if (!u) return;
+  const msg = u.isActive ? `Suspend seller "${u.name}"? Their ads will remain but account cannot login.` : `Re-activate seller "${u.name}"?`;
+  if (!confirm(msg)) return;
+  DB.updateUser(id,{isActive:!u.isActive});
+  renderStats(); renderSellers();
+}
+
+function viewSeller(id) {
+  const s   = DB.getUserById(id);
+  if (!s) return;
+  const ads = DB.getAdsBySeller(id);
+  document.getElementById('sellerDetail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <div class="user-avatar" style="width:56px;height:56px;font-size:1.5rem;border-radius:50%;background:linear-gradient(135deg,var(--gold),#f97316);display:flex;align-items:center;justify-content:center;color:#0f172a;font-weight:800">${s.name.charAt(0)}</div>
+      <div>
+        <h2 style="margin-bottom:2px">${s.name}</h2>
+        <div style="color:var(--text2);font-size:.88rem">${s.shopName||'No shop name'}</div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <span class="badge ${s.isActive?'badge-active':'badge-rejected'}">${s.isActive?'Active':'Suspended'}</span>
+          ${s.isVerified?'<span class="badge badge-active">✓ Verified</span>':''}
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Email</small><div style="font-size:.88rem;margin-top:2px">${s.email}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Phone</small><div style="font-size:.88rem;margin-top:2px">${s.phone}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Category</small><div style="font-size:.88rem;margin-top:2px">${s.businessCategory||'General'}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Location</small><div style="font-size:.88rem;margin-top:2px">${s.location||'—'}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Total Ads</small><div style="font-size:1.2rem;font-weight:700;color:var(--blue)">${ads.length}</div></div>
+      <div style="background:var(--bg2);padding:10px;border-radius:8px"><small style="color:var(--text3)">Active Ads</small><div style="font-size:1.2rem;font-weight:700;color:var(--green)">${ads.filter(a=>a.status==='active').length}</div></div>
+    </div>
+    <div style="font-weight:600;margin-bottom:8px">Recent Ads:</div>
+    ${ads.slice(0,4).map(a=>`
+      <div style="background:var(--bg2);padding:10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:.88rem;font-weight:600">${a.title.substr(0,40)}…</div>
+          <div style="font-size:.75rem;color:var(--text3)">${DB.formatPrice(a.price,a.priceType)}</div>
+        </div>
+        <span class="badge badge-${a.status}">${a.status}</span>
+      </div>`).join('')}
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-${s.isVerified?'ghost':'green'}" onclick="toggleVerify('${s.id}');document.getElementById('sellerModal').classList.remove('active')">
+        ${s.isVerified?'Remove Verified':'✓ Verify Seller'}
+      </button>
+      <button class="btn btn-${s.isActive?'red':'green'}" onclick="toggleSuspend('${s.id}');document.getElementById('sellerModal').classList.remove('active')">
+        ${s.isActive?'🚫 Suspend':'▶️ Activate'}
+      </button>
+    </div>`;
+  document.getElementById('sellerModal').classList.add('active');
+}
+
+renderStats(); renderSellers();
+</script>
+</body>
+</html>

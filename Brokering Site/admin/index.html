@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Dashboard — ශ්‍රී Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/dashboard.css"/>
+<style>
+.activity-feed{display:flex;flex-direction:column;gap:8px}
+.activity-item{display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--bg2);border-radius:10px}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:6px}
+.activity-dot.green{background:var(--green)}
+.activity-dot.red{background:var(--red)}
+.activity-dot.blue{background:var(--blue)}
+.quick-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;text-decoration:none;color:var(--text)}
+.quick-action:hover{border-color:var(--gold);transform:translateY(-2px)}
+.quick-action .qa-icon{font-size:1.8rem}
+.quick-action .qa-label{font-size:.82rem;font-weight:600}
+.pending-row{background:rgba(245,158,11,.06);border-left:3px solid var(--gold)}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div><span class="logo-s">ශ්‍රී</span><span class="logo-sale">Sale</span></div>
+    <div class="sidebar-role">Admin Control Panel</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626)">A</div>
+    <div class="user-info"><strong>Admin</strong><small>admin@srisale.lk</small></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <a class="nav-item active" href="index.html"><span class="icon">📊</span> Dashboard</a>
+    <div class="nav-section">Manage</div>
+    <a class="nav-item" href="listings.html"><span class="icon">📋</span> All Listings <span class="nav-badge" id="pendingCount" style="display:none"></span></a>
+    <a class="nav-item" href="sellers.html"><span class="icon">🏪</span> Sellers</a>
+    <a class="nav-item" href="buyers.html"><span class="icon">👤</span> Buyers</a>
+    <a class="nav-item" href="categories.html"><span class="icon">🗂</span> Categories</a>
+    <div class="nav-section">Platform</div>
+    <a class="nav-item" href="../buyer/index.html" target="_blank"><span class="icon">🌐</span> View Live Site</a>
+    <a class="nav-item" href="../seller/login.html" target="_blank"><span class="icon">🏪</span> Seller Portal</a>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="DB.clearSession();window.location.href='login.html'">🚪 Logout</button></div>
+</aside>
+
+<div class="main-area">
+  <div class="topbar">
+    <div class="topbar-title"><h2>Admin Dashboard</h2><p id="timeDisplay"></p></div>
+    <div class="topbar-right">
+      <button class="topbar-btn" onclick="refreshAll()">🔄 Refresh</button>
+      <button class="topbar-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- MAIN STATS -->
+    <div class="stats-row" id="mainStats"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <!-- PENDING ADS -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>⏳ Pending Approval</h3>
+          <a href="listings.html?status=pending" class="btn btn-gold btn-sm">View All</a>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Title</th><th>Seller</th><th>Category</th><th>Actions</th></tr></thead>
+            <tbody id="pendingTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="panel">
+        <div class="panel-head"><h3>🕐 Recent Activity</h3></div>
+        <div class="panel-body"><div class="activity-feed" id="activityFeed"></div></div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="panel">
+      <div class="panel-head"><h3>⚡ Quick Actions</h3></div>
+      <div class="panel-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px">
+          <a href="listings.html" class="quick-action"><div class="qa-icon">📋</div><div class="qa-label">Manage Ads</div></a>
+          <a href="listings.html?status=pending" class="quick-action"><div class="qa-icon">⏳</div><div class="qa-label">Approve Ads</div></a>
+          <a href="sellers.html" class="quick-action"><div class="qa-icon">🏪</div><div class="qa-label">Manage Sellers</div></a>
+          <a href="buyers.html" class="quick-action"><div class="qa-icon">👤</div><div class="qa-label">Manage Buyers</div></a>
+          <a href="categories.html" class="quick-action"><div class="qa-icon">🗂</div><div class="qa-label">Categories</div></a>
+          <a href="../buyer/index.html" target="_blank" class="quick-action"><div class="qa-icon">🌐</div><div class="qa-label">Live Site</div></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY BREAKDOWN -->
+    <div class="panel">
+      <div class="panel-head"><h3>📊 Ads by Category</h3></div>
+      <div class="panel-body" id="catBreakdown"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/db.js"></script>
+<script>
+if (!DB.requireAuth('admin','login.html')) {}
+
+// Time display
+function updateTime() {
+  document.getElementById('timeDisplay').textContent = new Date().toLocaleString('en-LK');
+}
+updateTime(); setInterval(updateTime, 1000);
+
+function renderStats() {
+  const st = DB.getStats();
+  const pending = st.pendingAds;
+  if (pending > 0) {
+    const badge = document.getElementById('pendingCount');
+    badge.textContent = pending; badge.style.display = 'inline-block';
+  }
+  const cards = [
+    { label:'Total Ads',     val:st.totalAds,      icon:'📋', c:'var(--blue)',   link:'listings.html' },
+    { label:'Active Ads',    val:st.activeAds,     icon:'✅', c:'var(--green)',  link:'listings.html?status=active' },
+    { label:'Pending Review',val:st.pendingAds,    icon:'⏳', c:'var(--gold)',   link:'listings.html?status=pending' },
+    { label:'Featured Ads',  val:st.featuredAds,   icon:'⭐', c:'#f97316',       link:'listings.html?featured=true' },
+    { label:'Total Sellers', val:st.totalSellers,  icon:'🏪', c:'var(--purple)', link:'sellers.html' },
+    { label:'Total Buyers',  val:st.totalBuyers,   icon:'👤', c:'var(--blue)',   link:'buyers.html' },
+    { label:'Total Messages',val:st.totalMessages, icon:'✉️', c:'var(--green)',  link:'sellers.html' },
+    { label:'Rejected Ads',  val:st.rejectedAds,   icon:'❌', c:'var(--red)',    link:'listings.html?status=rejected' },
+  ];
+  document.getElementById('mainStats').innerHTML = cards.map(c =>
+    `<div class="stat-card" style="--c:${c.c};cursor:pointer" onclick="window.location.href='${c.link}'">
+      <div class="stat-val">${c.val}</div>
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-icon">${c.icon}</div>
+    </div>`
+  ).join('');
+}
+
+function renderPending() {
+  const ads = DB.getAds().filter(a=>a.status==='pending').slice(0,6);
+  document.getElementById('pendingTable').innerHTML = ads.length
+    ? ads.map(a => {
+        const cat = DB.getCategoryById(a.category);
+        return `<tr class="pending-row">
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${a.title}</td>
+          <td style="font-size:.82rem;color:var(--text2)">${a.sellerName||'—'}</td>
+          <td style="font-size:.8rem">${cat?.icon||''} ${cat?.name||a.category}</td>
+          <td>
+            <div class="action-group">
+              <button class="btn btn-green btn-sm" onclick="quickApprove('${a.id}')">✅</button>
+              <button class="btn btn-red btn-sm" onclick="quickReject('${a.id}')">❌</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="4" style="text-align:center;color:var(--green);padding:20px">✅ No pending ads! All clear.</td></tr>';
+}
+
+function quickApprove(id) {
+  DB.updateAd(id,{status:'active'});
+  refreshAll();
+}
+function quickReject(id) {
+  DB.updateAd(id,{status:'rejected'});
+  refreshAll();
+}
+
+function renderActivity() {
+  const allAds  = DB.getAds().sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,8);
+  const allUsers= DB.getUsers().filter(u=>!DB.hasRole(u,'admin')).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,3);
+  const events  = [
+    ...allAds.map(a=>({ type:a.status, text:`Ad "${a.title.substr(0,35)}…" — ${a.status}`, time:a.updatedAt })),
+    ...allUsers.map(u=>({ type:'user', text:`New ${DB.getRoles(u).filter(r=>r!=='admin').join('/')} registered: ${u.name}`, time:u.createdAt }))
+  ].sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,10);
+
+  const colorMap = { active:'green', pending:'', rejected:'red', user:'blue' };
+  document.getElementById('activityFeed').innerHTML = events.map(e =>
+    `<div class="activity-item">
+      <div class="activity-dot ${colorMap[e.type]||''}"></div>
+      <div>
+        <div style="font-size:.85rem">${e.text}</div>
+        <div style="font-size:.75rem;color:var(--text3)">${DB.timeAgo(e.time)}</div>
+      </div>
+    </div>`
+  ).join('') || '<p style="color:var(--text2)">No recent activity.</p>';
+}
+
+function renderCatBreakdown() {
+  const cats = DB.getCategories();
+  const ads  = DB.getActiveAds();
+  const max  = Math.max(...cats.map(c=>ads.filter(a=>a.category===c.id).length),1);
+  document.getElementById('catBreakdown').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px">
+    ${cats.map(c=>{
+      const count=ads.filter(a=>a.category===c.id).length;
+      const pct=Math.round((count/max)*100);
+      return `<div style="display:flex;align-items:center;gap:12px">
+        <div style="width:120px;font-size:.85rem;flex-shrink:0">${c.icon} ${c.name}</div>
+        <div style="flex:1;background:var(--bg2);border-radius:50px;height:8px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:${c.color};border-radius:50px;transition:width .5s"></div>
+        </div>
+        <div style="width:40px;text-align:right;font-size:.82rem;font-weight:600;color:var(--text2)">${count}</div>
+      </div>`;
+    }).join('')}
+    </div>`;
+}
+
+function refreshAll() { renderStats(); renderPending(); renderActivity(); renderCatBreakdown(); }
+refreshAll();
+</script>
+</body>
+</html>
